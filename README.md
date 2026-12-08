@@ -19,29 +19,8 @@
   <a href="docs/DEVELOPING.md">How it works</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/syrrnight/reNet/actions/workflows/ci.yml"><img src="https://github.com/syrrnight/reNet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/syrrnight/reNet/releases"><img src="https://img.shields.io/github/v/release/syrrnight/reNet" alt="Latest release"></a>
-  <a href="https://github.com/syrrnight/reNet/releases"><img src="https://img.shields.io/github/downloads/syrrnight/reNet/total" alt="Downloads"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/syrrnight/reNet" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-blue" alt="Windows, macOS and Linux">
-</p>
-
-<p align="center">
-  <img src="docs/demo.gif" width="600" alt="Speed test on a Mac with Wi-Fi and an Android phone: the reNet menu shows both connections carrying traffic, and the download reaches about 326 Mbit/s">
-  <br>
-  <sub>A Mac with Wi-Fi + an Android phone. The menu shows both connections working at once. <a href="docs/demo.mp4">Watch the full 45-second video.</a></sub>
-</p>
-
 reNet uses all your network adapters together. It works on **Windows, macOS and Linux**. It is free.
 There is no account, no server and no VPN.
-
-A real test with Wi-Fi + an Android USB tether + an iPhone hotspot, 9 downloads at once:
-**232-303 Mbit/s**. The fastest connection alone gave about 121 Mbit/s.
-
-| Windows: hover the icon | Windows: the menu | macOS: the menu bar |
-|---|---|---|
-| ![Tooltip: Merging, speed of each adapter and the total](docs/tray-tooltip.png) | ![Menu: the total, each adapter with its provider and speed, tick boxes with icons, Pause Merging, version, Quit](docs/tray-menu.png) | ![macOS menu bar with the speed beside the icon, and the menu: Wi-Fi with its provider, tick boxes with icons, Start Merging, version, Quit](docs/tray-menu-macos.png) |
 
 ## Adapter icons and names
 
