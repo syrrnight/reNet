@@ -131,7 +131,7 @@ jobs:
   # Adds the macOS build to the release the Windows job creates.
   macos:
     needs: release
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

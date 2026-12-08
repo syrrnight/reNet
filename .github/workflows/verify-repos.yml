@@ -56,7 +56,7 @@ jobs:
       matrix:
         method: [auto, tarball] # both paths install the release tarball
     name: install.sh macOS ${{ matrix.method }}
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - env:
