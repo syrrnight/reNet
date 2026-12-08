@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">reNet</title>
+  <desc id="desc">Two silver and blue cables curve inward and merge into one, on a midnight blue rounded app tile.</desc>
+  <defs>
+    <linearGradient id="tile" x1="150" y1="20" x2="870" y2="1050" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#303E58"/><stop offset=".42" stop-color="#182335"/><stop offset="1" stop-color="#080D18"/>
+    </linearGradient>
+    <radialGradient id="ambient" cx="0" cy="0" r="1" gradientTransform="translate(510 280) rotate(90) scale(680 650)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#669AFF" stop-opacity=".27"/><stop offset=".55" stop-color="#31589D" stop-opacity=".09"/><stop offset="1" stop-color="#11192B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="512" y1="25" x2="512" y2="999" gradientUnits="userSpaceOnUse"><stop stop-color="#A8BFE7" stop-opacity=".48"/><stop offset=".3" stop-color="#7996C4" stop-opacity=".14"/><stop offset=".75" stop-color="#283956" stop-opacity=".12"/><stop offset="1" stop-color="#9BBEFF" stop-opacity=".19"/></linearGradient>
+    <linearGradient id="cable" x1="300" y1="325" x2="670" y2="725" gradientUnits="userSpaceOnUse"><stop stop-color="#E8F1FF"/><stop offset=".25" stop-color="#A9C6F5"/><stop offset=".56" stop-color="#7E9FDF"/><stop offset="1" stop-color="#44629F"/></linearGradient>
+    <linearGradient id="cableShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#EBF5FF" stop-opacity=".9"/><stop offset=".5" stop-color="#9EBFFF" stop-opacity=".3"/><stop offset="1" stop-color="#334F87" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="housing" x1="0" y1="0" x2="1" y2=".75"><stop stop-color="#FAFCFF"/><stop offset=".28" stop-color="#D9E6F8"/><stop offset=".62" stop-color="#98AFD2"/><stop offset="1" stop-color="#617AA7"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6C83A9"/><stop offset=".15" stop-color="#C3D2E8"/><stop offset=".38" stop-color="#F4F8FF"/><stop offset=".68" stop-color="#B0C1DB"/><stop offset="1" stop-color="#637A9D"/></linearGradient>
+    <linearGradient id="socket" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101D31"/><stop offset="1" stop-color="#4D668E"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="175%"><feGaussianBlur in="SourceAlpha" stdDeviation="16"/><feOffset dy="24"/><feColorMatrix type="matrix" values="0 0 0 0 0.005  0 0 0 0 0.015  0 0 0 0 0.045  0 0 0 .72 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
+    <clipPath id="tileClip"><path d="M512 24C754 24 856 24 928 96S1000 270 1000 512 1000 856 928 928 754 1000 512 1000 168 1000 96 928 24 754 24 512 24 168 96 96 270 24 512 24Z"/></clipPath>
+    <!-- One reusable, entirely vector connector, pointing upward. -->
+    <g id="plug">
+      <rect x="-25" y="-69" width="50" height="77" rx="13" fill="url(#metal)" stroke="#B5C7E1" stroke-width="1.5"/>
+      <rect x="-16" y="-61" width="32" height="13" rx="5" fill="url(#socket)"/>
+      <path d="M-11 -57H11" stroke="#91A9CB" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+      <rect x="-36" y="4" width="72" height="82" rx="19" fill="#344B73"/>
+      <rect x="-36" y="0" width="72" height="79" rx="19" fill="url(#housing)" stroke="#D7E7FC" stroke-opacity=".65" stroke-width="1.5"/>
+      <path d="M-24 5H24Q31 5 31 16V28" stroke="url(#shine)" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-13" y="27" width="26" height="5" rx="2.5" fill="#6E8BBC" opacity=".65"/>
+      <rect x="-23" y="76" width="46" height="28" rx="9" fill="url(#metal)"/>
+      <path d="M-16 85H16M-16 94H16" stroke="#4A6491" stroke-opacity=".56" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <g clip-path="url(#tileClip)">
+    <path d="M512 24C754 24 856 24 928 96S1000 270 1000 512 1000 856 928 928 754 1000 512 1000 168 1000 96 928 24 754 24 512 24 168 96 96 270 24 512 24Z" fill="url(#tile)"/>
+    <path d="M24 24H1000V1000H24Z" fill="url(#ambient)"/>
+    <path d="M155 112C310 29 714 29 869 112" stroke="#DCEAFF" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
+    <!-- Two inputs share an overlapping, seamless central stem. -->
+    <g stroke="#699AFF" stroke-width="65" stroke-linecap="round" filter="url(#glow)" opacity=".27">
+      <path d="M326 345V395C326 472 388 508 451 535C490 552 512 580 512 625V697"/>
+      <path d="M698 345V395C698 472 636 508 573 535C534 552 512 580 512 625V697"/>
+    </g>
+    <g filter="url(#shadow)">
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#344C7B" stroke-width="43">
+          <path d="M326 345V395C326 472 388 508 451 535C490 552 512 580 512 625V700"/>
+          <path d="M698 345V395C698 472 636 508 573 535C534 552 512 580 512 625V700"/>
+        </g>
+        <g stroke="url(#cable)" stroke-width="35">
+          <path d="M326 345V395C326 472 388 508 451 535C490 552 512 580 512 625V700"/>
+          <path d="M698 345V395C698 472 636 508 573 535C534 552 512 580 512 625V700"/>
+        </g>
+        <g stroke="#F0F6FF" stroke-width="5" opacity=".56">
+          <path d="M319 346V394C319 469 379 505 446 534C481 549 503 575 505 605V693"/>
+          <path d="M691 346V395C691 466 632 500 570 527C553 534 542 542 534 551"/>
+        </g>
+      </g>
+      <use href="#plug" transform="translate(326 245)"/>
+      <use href="#plug" transform="translate(698 245)"/>
+      <use href="#plug" transform="translate(512 799) rotate(180)"/>
+    </g>
+  </g>
+  <path d="M512 25C754 25 856 25 927 97S999 270 999 512 999 856 927 927 754 999 512 999 168 999 97 927 25 754 25 512 25 168 97 97 270 25 512 25Z" stroke="url(#rim)" stroke-width="2.5"/>
+</svg>
