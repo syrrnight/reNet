@@ -61,28 +61,26 @@ jobs:
           retention-days: 1
 
   macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15-intel
-            arch: amd64
-            name: intel
-          - runner: macos-15
-            arch: arm64
-            name: apple-silicon
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build macOS installer
-        run: scripts/build-macos.sh "${GITHUB_REF_NAME#v}" "$VERSION_CODE" "${{ matrix.arch }}" dist
+      - name: Build Intel and Apple silicon installers
+        run: |
+          scripts/build-macos.sh "${GITHUB_REF_NAME#v}" "$VERSION_CODE" amd64 dist
+          scripts/build-macos.sh "${GITHUB_REF_NAME#v}" "$VERSION_CODE" arm64 dist
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-${{ matrix.name }}
-          path: dist/renet-macos-*.pkg
+          name: macos-intel
+          path: dist/renet-macos-intel.pkg
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-apple-silicon
+          path: dist/renet-macos-apple-silicon.pkg
           if-no-files-found: error
           retention-days: 1
 
