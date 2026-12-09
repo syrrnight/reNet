@@ -3,6 +3,12 @@
 What changed in each release. Each version's section becomes its GitHub release notes, so add the
 entry here before pushing a version tag.
 
+## [1.1.2] - 2026-12-09
+
+### Hotfix
+- Release version 1.1.2 is newer than v1.0.2, so the in-app update check offers this hotfix to existing installs.
+- Version code: 1.
+
 ## [1.0.2] - 2026-12-09
 
 ### Hotfix
