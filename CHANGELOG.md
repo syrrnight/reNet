@@ -3,7 +3,13 @@
 What changed in each release. Each version's section becomes its GitHub release notes, so add the
 entry here before pushing a version tag.
 
-## [1] - 2026-12-09
+## [1.0.1] - 2026-12-09
+
+### Hotfix
+- Corrects the application and package version metadata to match the v1.0.1 release.
+- Version code: 2.
+
+## [1.0.0] - 2026-12-09
 
 ### First reNet release
 - Version code: 1.

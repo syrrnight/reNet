@@ -1,10 +1,10 @@
 ; Inno Setup script. Built by scripts/build.ps1 (needs dist/ filled first):
-;   ISCC /DVersion=1 /DFileVersion=1.0.0.0 installer\renet.iss
+;   ISCC /DVersion=1.0.1 /DFileVersion=1.0.1.0 installer\renet.iss
 #ifndef Version
-  #define Version "1"
+  #define Version "1.0.1"
 #endif
 #ifndef FileVersion
-  #define FileVersion "1.0.0.0"
+  #define FileVersion "1.0.1.0"
 #endif
 
 [Setup]

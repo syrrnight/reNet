@@ -291,7 +291,7 @@ func formatNICs(snap []engine.SlotStats, aliases ...map[string]string) string {
 // Set at build time: -X main.version=... and, for the windowless tray build, -X main.defaultCmd=tray.
 var (
 	version     = "dev"
-	versionCode = "1" // Increase this for each published release.
+	versionCode = "2" // Increase this for each published release.
 	defaultCmd  = ""
 )
 
