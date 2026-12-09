@@ -1,7 +1,10 @@
 ; Inno Setup script. Built by scripts/build.ps1 (needs dist/ filled first):
-;   ISCC /DVersion=0.1.0 installer\renet.iss
+;   ISCC /DVersion=1 /DFileVersion=1.0.0.0 installer\renet.iss
 #ifndef Version
-  #define Version "1.2.2"
+  #define Version "1"
+#endif
+#ifndef FileVersion
+  #define FileVersion "1.0.0.0"
 #endif
 
 [Setup]
@@ -15,7 +18,7 @@ AppPublisherURL={#RepoUrl}
 AppSupportURL={#RepoUrl}/issues
 AppUpdatesURL={#RepoUrl}/releases
 #endif
-VersionInfoVersion={#Version}
+VersionInfoVersion={#FileVersion}
 DefaultDirName={autopf}\renet
 DefaultGroupName=renet
 DisableProgramGroupPage=yes

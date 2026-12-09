@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = '${{ github.ref_name }}'
-          $title = 'reNet ' + $tag.TrimStart('v')
+          $title = 'reNet ' + $tag
           $files = Get-ChildItem dist/renet-setup-*.exe, dist/renet-*-portable.zip
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {   # release already created by hand: refresh files and notes
@@ -65,11 +65,27 @@ jobs:
         run: gh release upload '${{ github.ref_name }}' dist/* --clobber
 
   # Rebuilds the signed apt, dnf/zypper, Alpine and Arch repositories from the packages of the last
-  # two releases and publishes them on GitHub Pages: sudo apt install renet, dnf, zypper, apk,
-  # pacman. Needs the secrets APT_GPG_PRIVATE_KEY (armored private signing key) and
-  # APK_RSA_PRIVATE_KEY (PEM), and Pages set to "GitHub Actions".
+  # two releases and publishes them on GitHub Pages. This is skipped until both signing keys exist.
+  repo-keys:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          APT_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APK_KEY: ${{ secrets.APK_RSA_PRIVATE_KEY }}
+        run: |
+          if [[ -n "$APT_KEY" && -n "$APK_KEY" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping signed package repositories: signing keys are not configured."
+          fi
+
   repos:
-    needs: linux
+    needs: [linux, repo-keys]
+    if: needs.repo-keys.outputs.ready == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

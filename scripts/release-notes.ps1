@@ -15,8 +15,8 @@ $install = "**Install:** download ``renet-setup-$Version.exe`` below and run it 
     "an existing install in place). A portable zip is attached too. Not code-signed yet, so SmartScreen " +
     "will warn: *More info > Run anyway*."
 $install += "`n`n**macOS:** download ``renet-$Version-macos-universal.tar.gz``. " +
-    "**Linux:** install with apt, dnf, zypper, apk or pacman, or download the ``renet-$Version-linux-<cpu>.tar.gz`` " +
-    "for your CPU, or a ``.deb`` / ``.rpm`` / ``.apk`` / ``.pkg.tar.zst``. The steps are in the Install section of the README."
+    "**Linux:** run the installer in the README or download the ``renet-$Version-linux-<cpu>.tar.gz`` " +
+    "for your CPU. Linux packages in ``.deb`` / ``.rpm`` / ``.apk`` / ``.pkg.tar.zst`` formats are attached too."
 # UTF-8 without a BOM (Windows PowerShell's -Encoding utf8 adds one, which GitHub would show)
 $path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 [IO.File]::WriteAllText($path, $install + "`n`n" + $m.Groups[1].Value.Trim() + "`n", (New-Object Text.UTF8Encoding $false))

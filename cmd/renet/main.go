@@ -290,8 +290,9 @@ func formatNICs(snap []engine.SlotStats, aliases ...map[string]string) string {
 
 // Set at build time: -X main.version=... and, for the windowless tray build, -X main.defaultCmd=tray.
 var (
-	version    = "dev"
-	defaultCmd = ""
+	version     = "dev"
+	versionCode = "1" // Increase this for each published release.
+	defaultCmd  = ""
 )
 
 func main() {
@@ -308,7 +309,11 @@ func main() {
 	}
 	switch cmd {
 	case "version":
-		fmt.Println("reNet", version)
+		displayVersion := strings.TrimPrefix(version, "v")
+		if displayVersion != "dev" {
+			displayVersion = "v" + displayVersion
+		}
+		fmt.Printf("reNet %s (version code %s)\n", displayVersion, versionCode)
 	case "install", "uninstall":
 		if err := platform.Install(cmd == "uninstall"); err != nil {
 			die(err)

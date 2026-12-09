@@ -2,7 +2,7 @@
 #   scripts\build.ps1 -Version 0.1.0
 # Needs Go and Inno Setup 6 (ISCC.exe on PATH, in a default install dir, or in $env:ISCC).
 param(
-    [string]$Version = '1.2.2',
+    [string]$Version = '1',
     [string]$RepoUrl = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -14,7 +14,8 @@ function Invoke-Native {
     if ($LASTEXITCODE -ne 0) { throw "$What failed (exit $LASTEXITCODE)" }
 }
 
-if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.3, got '$Version'" }
+if ($Version -notmatch '^\d+(\.\d+){0,2}$') { throw "Version must contain one to three numeric components, got '$Version'" }
+$FileVersion = ((@($Version.Split('.')) + @('0', '0', '0')) | Select-Object -First 4) -join '.'
 
 if (Test-Path dist) { Remove-Item dist -Recurse -Force }
 New-Item -ItemType Directory dist | Out-Null
@@ -25,7 +26,7 @@ Invoke-Native 'go test' { go test ./... }
 # Version info, icon and manifest for each exe: antivirus ML models flag bare unsigned Go exes
 # (Microsoft's Trojan:Win32/Wacatac.B!ml).
 function New-Resources([string]$Exe, [string]$Description) {
-    Invoke-Native "resources $Exe" { go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --out cmd\renet\rsrc --icon packaging\icons\hicolor\256x256\apps\renet.png --manifest cli --product-name reNet --file-description $Description --original-filename $Exe --product-version $Version --file-version $Version --copyright 'night' }
+    Invoke-Native "resources $Exe" { go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --out cmd\renet\rsrc --icon packaging\icons\hicolor\256x256\apps\renet.png --manifest cli --product-name reNet --file-description $Description --original-filename $Exe --product-version $FileVersion --file-version $FileVersion --copyright 'night' }
 }
 
 # One source, two exes: a console CLI, and a windowless build that defaults to the tray.
@@ -45,7 +46,7 @@ if (-not $iscc) {
 }
 if (-not $iscc) { throw 'ISCC.exe not found. Install Inno Setup 6 or set $env:ISCC.' }
 
-$isccArgs = @("/DVersion=$Version")
+$isccArgs = @("/DVersion=$Version", "/DFileVersion=$FileVersion")
 if ($RepoUrl) { $isccArgs += "/DRepoUrl=$RepoUrl" }
 Invoke-Native 'inno setup' { & $iscc @isccArgs installer\renet.iss }
 

@@ -3,9 +3,10 @@
 What changed in each release. Each version's section becomes its GitHub release notes, so add the
 entry here before pushing a version tag.
 
-## [1.2.2] - 2026-12-08
+## [1] - 2026-12-09
 
 ### First reNet release
+- Version code: 1.
 - Independently maintained reNet release with the new app identity and icon.
 - Retains ISP name lookups through ipwho.is with ipinfo.io as fallback.
 

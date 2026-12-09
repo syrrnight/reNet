@@ -82,43 +82,8 @@ To start reNet at sign-in, tick *Start at Sign-In* in its menu.
 curl -fsSL https://github.com/syrrnight/reNet/releases/latest/download/renet-macos-universal.tar.gz | tar -xz -C /tmp renet && sudo /tmp/renet install && renet tray
 ```
 
-**Debian, Ubuntu, Linux Mint, Pop!_OS, Raspberry Pi OS** (apt):
-
-```
-curl -fsSL https://syrrnight.github.io/reNet/apt/key.gpg | sudo tee /usr/share/keyrings/renet.gpg >/dev/null
-echo "deb [signed-by=/usr/share/keyrings/renet.gpg] https://syrrnight.github.io/reNet/apt stable main" | sudo tee /etc/apt/sources.list.d/renet.list
-sudo apt update && sudo apt install -y renet
-```
-
-**Fedora, RHEL, Rocky, Alma** (dnf):
-
-```
-sudo curl -fsSL -o /etc/yum.repos.d/renet.repo https://syrrnight.github.io/reNet/rpm/renet.repo && sudo dnf install -y renet
-```
-
-**openSUSE** (zypper):
-
-```
-sudo zypper addrepo https://syrrnight.github.io/reNet/rpm/renet.repo && sudo zypper --gpg-auto-import-keys install -y renet
-```
-
-**Arch, Manjaro, EndeavourOS** (pacman):
-
-```
-curl -fsSL https://syrrnight.github.io/reNet/apt/key.asc -o /tmp/renet-key.asc
-FPR=$(gpg --show-keys --with-colons /tmp/renet-key.asc | awk -F: '$1 == "fpr" {print $10; exit}')
-sudo pacman-key --add /tmp/renet-key.asc && sudo pacman-key --lsign-key "$FPR"
-rm /tmp/renet-key.asc
-printf '\n[renet]\nSigLevel = Required\nServer = https://syrrnight.github.io/reNet/arch/$arch\n' | sudo tee -a /etc/pacman.conf
-sudo pacman -Sy --noconfirm renet
-```
-
-**Alpine** (apk):
-
-```
-sudo wget -O /etc/apk/keys/renet.rsa.pub https://syrrnight.github.io/reNet/apk/renet.rsa.pub
-echo https://syrrnight.github.io/reNet/apk | sudo tee -a /etc/apk/repositories && sudo apk add renet
-```
+**Linux**: use the installer above. It installs from a signed distribution repository when one is
+configured, and otherwise downloads the release tarball for your CPU.
 
 **Any other Linux** (any CPU):
 
@@ -145,8 +110,8 @@ Then start it with `renet tray` (Linux, macOS) or from the Start menu (Windows).
   or GNOME with the *AppIndicator and KStatusNotifierItem Support* extension (Ubuntu already has it).
 - **Firewall:** if it blocks unknown traffic, trust the `renet` interface
   (for example `firewall-cmd --zone=trusted --add-interface=renet`).
-- **Signed repositories:** apt, dnf, zypper and pacman use the repository signing keys published
-  alongside the package indexes on GitHub Pages.
+- **Linux packages:** the installer uses a signed package repository when configured, or downloads
+  the release tarball for your CPU.
 </details>
 
 ## Android
