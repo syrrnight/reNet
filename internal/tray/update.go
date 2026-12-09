@@ -78,14 +78,11 @@ func (u *trayUI) showUpdate(latest string) {
 	logx.Printf("update check: %s is available\n", latest)
 	u.updateShown.Store(true)
 	u.versionItem.SetTitle(updateLabel(u.version))
-	u.versionItem.SetTooltip(versionLabel(latest) + " is out. Click to see what changed and update.")
+	u.versionItem.SetTooltip(versionLabel(latest) + " is available. Click to open the latest reNet release and download it.")
 	setSymbol(u.versionItem, "download")
 }
 
-// versionURL is where a click on the version line goes.
+// versionURL opens the newest release, including its downloads.
 func (u *trayUI) versionURL() string {
-	if u.updateShown.Load() {
-		return update.ChangelogURL
-	}
 	return update.ReleasesURL
 }

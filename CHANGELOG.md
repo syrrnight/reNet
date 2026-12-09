@@ -3,6 +3,12 @@
 What changed in each release. Each version's section becomes its GitHub release notes, so add the
 entry here before pushing a version tag.
 
+## [1.0.2] - 2026-12-09
+
+### Hotfix
+- The update prompt now opens the latest reNet release page for the downloads.
+- Version code: 3.
+
 ## [1.0.1] - 2026-12-09
 
 ### Hotfix

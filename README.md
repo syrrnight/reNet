@@ -248,8 +248,8 @@ on your other connection when it is at least as fast; see [Use it](#use-it).
    Mbps), and the buttons *Pause Merging* / *Start Merging* and *Quit*. The
    line above *Quit* is the version you are running, like `v0.3.3`. With *Check For Updates*
    ticked (the default), renet reads the newest release number from GitHub (at start, and again every
-   6 hours) and the line says *v0.3.3 (Update Available)* if there is one; click it to open
-   [reNet changelog](https://github.com/syrrnight/reNet/blob/main/CHANGELOG.md): what changed, with the download. Click a connection to cap it at 1, 2, 5, 10, 20, 50 or 100 Mbit/s
+   6 hours) and the line says *v0.3.3 (Update Available)* if there is one; click it to open the
+   [latest reNet release](https://github.com/syrrnight/reNet/releases/latest) and download it. Click a connection to cap it at 1, 2, 5, 10, 20, 50 or 100 Mbit/s
    (or *Unlimited*). For any other speed, from a terminal: `renet limit "Ethernet 2" 25` (Mbit/s; 0 or
    `unlimited` removes the cap), and `renet limit` lists what is set. The cap covers its downloads and
    uploads and is remembered after a restart. Only traffic renet relays is capped: an app bound directly

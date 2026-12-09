@@ -18,9 +18,6 @@ const Repo = "syrrnight/reNet"
 // ReleasesURL is what the tray opens: GitHub redirects it to the newest release.
 const ReleasesURL = "https://github.com/" + Repo + "/releases/latest"
 
-// ChangelogURL is where an update is offered: what changed, with the download on top.
-const ChangelogURL = "https://github.com/syrrnight/reNet/blob/main/CHANGELOG.md"
-
 var (
 	client  = &http.Client{Timeout: 8 * time.Second}
 	apiBase = "https://api.github.com" // tests point this at a local server

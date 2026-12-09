@@ -1,4 +1,4 @@
-# Built by scripts/build-linux.sh: VERSION=1.0.1 ARCH=amd64 nfpm package -p deb -f packaging/nfpm.yaml
+# Built by scripts/build-linux.sh: VERSION=1.0.2 ARCH=amd64 nfpm package -p deb -f packaging/nfpm.yaml
 name: renet
 arch: ${ARCH}
 platform: linux
