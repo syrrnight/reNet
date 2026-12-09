@@ -2,53 +2,55 @@ package tray
 
 import (
 	"context"
+	"fmt"
+	"runtime"
 	"time"
 
+	"fyne.io/systray"
+
 	"github.com/syrrnight/reNet/internal/logx"
+	"github.com/syrrnight/reNet/internal/platform"
 	"github.com/syrrnight/reNet/internal/update"
 )
 
-// updateEvery is how often the tray asks GitHub for a newer release. Releases are rare and GitHub
-// rate-limits anonymous requests, so this is deliberately slow.
 const updateEvery = 6 * time.Hour
 
-// updateRetry is the first wait after a failed check. Started at sign-in the network is often not up
-// yet, so a failure must not hide an update for six hours. It doubles per failure up to updateMax.
 const (
 	updateRetry = 2 * time.Minute
 	updateMax   = 30 * time.Minute
 )
 
-// watchUpdates adds "(Update Available)" to the version line when GitHub has a newer release, while
-// Check For Updates is ticked. It stays quiet when offline: the check is a convenience, not something
-// to warn about.
+// watchUpdates checks the latest release quietly at startup and every six hours.
 func (u *trayUI) watchUpdates() {
-	if !update.IsVersion(u.version) { // a build from source says "dev": nothing to compare
+	if !update.IsVersion(u.version) {
 		return
 	}
 	retry := updateRetry
 	for {
 		wait := updateEvery
 		if u.checkUpdates.Load() {
-			latest, err := latestRelease()
+			rel, err := latestRelease()
 			if err != nil {
 				logx.Printf("update check: %v (next try in %s)\n", err, retry)
 				wait, retry = retry, min(2*retry, updateMax)
 			} else {
-				retry = updateRetry // a success means the network works again
-				if update.Newer(u.version, latest) {
-					u.newRelease <- latest // only the menu loop touches the version line
+				retry = updateRetry
+				if update.Newer(u.version, rel.TagName) {
+					if _, err := update.AssetFor(rel, runtime.GOOS, runtime.GOARCH); err != nil {
+						logx.Printf("update check: %v\n", err)
+					} else {
+						u.newRelease <- rel
+					}
 				}
 			}
 		}
 		select {
-		case <-u.recheck: // the box was ticked again
+		case <-u.recheck:
 		case <-time.After(wait):
 		}
 	}
 }
 
-// setUpdateCheck applies the Check For Updates box: off, nothing is asked and nothing is offered.
 func (u *trayUI) setUpdateCheck(on bool) {
 	u.checkUpdates.Store(on)
 	if on {
@@ -58,31 +60,99 @@ func (u *trayUI) setUpdateCheck(on bool) {
 		}
 		return
 	}
-	u.updateShown.Store(false)
+	if u.updateBusy.Load() {
+		return
+	}
+	u.availableRelease = nil
 	u.versionItem.SetTitle(versionLabel(u.version))
 	u.versionItem.SetTooltip(versionTip)
 	setSymbol(u.versionItem, "info")
 }
 
-// latestRelease asks GitHub with a deadline: the tray must never wait on the network.
-func latestRelease() (string, error) {
+func latestRelease() (update.Release, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	return update.Latest(ctx)
+	return update.LatestRelease(ctx)
 }
 
-const versionTip = "The version of reNet that is running (the same as renet version). Click to open the release page on GitHub."
+const versionTip = "The version of reNet that is running. Click to check for updates; available updates install here."
 
-// showUpdate keeps the version on the line, so a bug report still has it.
-func (u *trayUI) showUpdate(latest string) {
-	logx.Printf("update check: %s is available\n", latest)
-	u.updateShown.Store(true)
-	u.versionItem.SetTitle(updateLabel(u.version))
-	u.versionItem.SetTooltip(versionLabel(latest) + " is available. Click to open the latest reNet release and download it.")
+func (u *trayUI) showUpdate(rel update.Release) {
+	logx.Printf("update check: %s is available\n", rel.TagName)
+	u.availableRelease = &rel
+	u.versionItem.SetTitle("Install update " + rel.TagName)
+	u.versionItem.SetTooltip("Download and install reNet " + rel.TagName + " without opening a browser.")
 	setSymbol(u.versionItem, "download")
 }
 
-// versionURL opens the newest release, including its downloads.
-func (u *trayUI) versionURL() string {
-	return update.ReleasesURL
+func (u *trayUI) startUpdate(rel update.Release) {
+	if !u.updateBusy.CompareAndSwap(false, true) {
+		return
+	}
+	u.updateTag = rel.TagName
+	u.versionItem.SetTitle("Preparing reNet " + rel.TagName + "…")
+	u.versionItem.SetTooltip("Downloading and verifying the update before installation.")
+	go func() {
+		var err error
+		if platform.NeedsUpdateElevation() {
+			u.sendUpdateProgress("Waiting for administrator approval…")
+			err = platform.RequestUpdate(rel.TagName)
+		} else {
+			var path string
+			var cleanup func()
+			asset, assetErr := update.AssetFor(rel, runtime.GOOS, runtime.GOARCH)
+			if assetErr != nil {
+				err = assetErr
+			} else {
+				ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+				defer cancel()
+				path, cleanup, err = update.Download(ctx, asset, func(done, total int64) {
+					if total > 0 {
+						u.sendUpdateProgress(fmt.Sprintf("Downloading reNet %s… %d%%", rel.TagName, done*100/total))
+					}
+				})
+				if cleanup != nil {
+					defer cleanup()
+				}
+				if err == nil {
+					u.sendUpdateProgress("Installing reNet " + rel.TagName + "…")
+					err = platform.InstallUpdate(path, u.prefs.LookupISP)
+				}
+			}
+		}
+		if err == nil {
+			err = platform.RestartAfterUpdate()
+		}
+		u.updateDone <- err
+	}()
+}
+
+func (u *trayUI) sendUpdateProgress(text string) {
+	select {
+	case u.updateProgress <- text:
+	default:
+		select {
+		case <-u.updateProgress:
+		default:
+		}
+		select {
+		case u.updateProgress <- text:
+		default:
+		}
+	}
+}
+
+func (u *trayUI) finishUpdate(err error) {
+	u.updateBusy.Store(false)
+	if err == nil {
+		systray.Quit()
+		return
+	}
+	logx.Printf("update install: %v\n", err)
+	tag := u.updateTag
+	if tag == "" {
+		tag = "available update"
+	}
+	u.versionItem.SetTitle("Retry update " + tag)
+	u.versionItem.SetTooltip("The update failed: " + err.Error() + ". Click to retry.")
 }

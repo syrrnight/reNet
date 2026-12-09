@@ -1,10 +1,10 @@
 ; Inno Setup script. Built by scripts/build.ps1 (needs dist/ filled first):
-;   ISCC /DVersion=1.1.2 /DFileVersion=1.1.2.0 installer\renet.iss
+;   ISCC /DVersion=1.0.1 /DFileVersion=1.0.1.0 installer\renet.iss
 #ifndef Version
-  #define Version "1.1.2"
+  #define Version "1.0.1"
 #endif
 #ifndef FileVersion
-  #define FileVersion "1.1.2.0"
+  #define FileVersion "1.0.1.0"
 #endif
 
 [Setup]
@@ -34,7 +34,7 @@ LicenseFile=LICENSE
 InfoBeforeFile=installer\privacy.txt
 SourceDir=..
 OutputDir=dist
-OutputBaseFilename=renet-setup-{#Version}
+OutputBaseFilename=renet-setup
 UninstallDisplayIcon={app}\renet.ico
 CloseApplications=no
 ; Uninstall removes %LOCALAPPDATA%\renet (status/log files) of the user who installed.
@@ -73,7 +73,7 @@ Filename: "{app}\renet.exe"; Parameters: "isp-names on"; Flags: runhidden runaso
 Filename: "{app}\renet.exe"; Parameters: "isp-names on"; Flags: runhidden; Check: TurnIspNamesOn
 Filename: "{app}\renet.exe"; Parameters: "autostart on"; Flags: runhidden; Tasks: autostart; StatusMsg: "Enabling start at sign-in..."
 ; The installer is already elevated, so the tray starts without a second UAC prompt.
-Filename: "{app}\renet-tray.exe"; Description: "Start reNet now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\renet-tray.exe"; Description: "Start reNet now"; Flags: nowait postinstall; Check: ShouldStartTray
 
 [UninstallRun]
 Filename: "{app}\renet.exe"; Parameters: "autostart off"; Flags: runhidden; RunOnceId: "AutostartOff"
@@ -107,6 +107,11 @@ end;
 function TurnIspNamesOn: Boolean;
 begin
   Result := WizardIsTaskSelected('ispnames') and (PreviousIspNames = 'off');
+end;
+
+function ShouldStartTray: Boolean;
+begin
+  Result := ExpandConstant('{param:REN_NoStart|0}') <> '1';
 end;
 
 // Turn renet off and make sure no copy is running before files are replaced or removed.

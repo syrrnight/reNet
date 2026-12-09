@@ -2,7 +2,7 @@ module github.com/syrrnight/reNet
 
 go 1.27
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	fyne.io/systray v1.12.2

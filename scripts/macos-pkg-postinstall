@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+if [ ! -e /usr/local/bin/renet ] && [ ! -L /usr/local/bin/renet ]; then
+  mkdir -p /usr/local/bin
+  ln -s /opt/renet/bin/renet /usr/local/bin/renet
+fi
+exit 0

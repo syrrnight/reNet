@@ -1,33 +1,24 @@
 #!/usr/bin/env bash
-# Builds the Linux tarball and the .deb, .rpm, .apk and Arch packages of one version for every
-# architecture, from the repository root:   scripts/build-linux.sh VERSION OUT_DIR
-# Pure Go, so one machine builds them all. Needs nfpm (NFPM=/path/to/nfpm if it is not on PATH).
+# Builds one Linux bundle with x86_64 and ARM64 executables.
+# Usage: scripts/build-linux.sh VERSION VERSION_CODE OUT_DIR
 set -euo pipefail
-v=${1:?usage: build-linux.sh VERSION OUT_DIR}
-mkdir -p "${2:?usage: build-linux.sh VERSION OUT_DIR}"
-out=$(realpath "$2")
-nfpm=${NFPM:-nfpm}
-FORMATS=${FORMATS:-deb rpm apk archlinux}
 
-# GOARCH  GOARM  nfpm-ARCH  tarball-name  [format to skip]
-while read -r goarch goarm narch name skip; do
-    CGO_ENABLED=0 GOOS=linux GOARCH=$goarch GOARM=${goarm/-/} \
-        go build -trimpath -ldflags "-s -w -X main.version=$v" -o renet ./cmd/renet
-    tar -czf "$out/renet-$v-linux-$name.tar.gz" renet LICENSE THIRD-PARTY-NOTICES.md
-    for p in $FORMATS; do
-        [ "$p" = "${skip:-}" ] && continue
-        VERSION=$v ARCH=$narch "$nfpm" package -p "$p" -f packaging/nfpm.yaml -t "$out/"
-    done
-    rm renet
-# Debian's armhf is the armv6 build, which also runs on armv7, so armv7 gets no .deb of its own.
-done <<'ARCHS'
-amd64   -  amd64   x86_64
-arm64   -  arm64   aarch64
-arm     7  arm7    armv7   deb
-arm     6  arm6    armv6
-386     -  386     i686
-riscv64 -  riscv64 riscv64
-ppc64le -  ppc64le ppc64le
-s390x   -  s390x   s390x
-loong64 -  loong64 loongarch64
-ARCHS
+version=${1:?usage: build-linux.sh VERSION VERSION_CODE OUT_DIR}
+version_code=${2:?usage: build-linux.sh VERSION VERSION_CODE OUT_DIR}
+out=${3:?usage: build-linux.sh VERSION VERSION_CODE OUT_DIR}
+mkdir -p "$out"
+out=$(realpath "$out")
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+
+mkdir -p "$stage/linux/amd64" "$stage/linux/arm64"
+for arch in amd64 arm64; do
+  CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath \
+    -ldflags "-s -w -X main.version=$version -X main.versionCode=$version_code" \
+    -o "$stage/linux/$arch/renet" ./cmd/renet
+done
+cp LICENSE THIRD-PARTY-NOTICES.md README.md "$stage/"
+cp scripts/linux-install.sh "$stage/install.sh"
+chmod 755 "$stage/install.sh"
+tar -czf "$out/renet-linux-universal.tar.gz" -C "$stage" linux LICENSE THIRD-PARTY-NOTICES.md README.md install.sh
+ls -lh "$out/renet-linux-universal.tar.gz"

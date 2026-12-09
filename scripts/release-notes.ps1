@@ -1,6 +1,4 @@
-# Writes the GitHub release notes for one version: an install line plus that version's section of
-# CHANGELOG.md. Fails if the section is missing, so a release can't go out without a changelog.
-#   scripts\release-notes.ps1 -Version 0.1.1 -Out notes.md
+# Writes release downloads and the matching CHANGELOG.md entry.
 param(
     [Parameter(Mandatory)][string]$Version,
     [string]$Out = 'release-notes.md'
@@ -11,12 +9,9 @@ $m = [regex]::Match($changelog, "(?ms)^## \[$([regex]::Escape($Version))\][^\r\n
 if (-not $m.Success -or -not $m.Groups[1].Value.Trim()) {
     throw "CHANGELOG.md has no entry for $Version. Add a '## [$Version] - <date>' section first."
 }
-$install = "**Install:** download ``renet-setup-$Version.exe`` below and run it (needs admin; it upgrades " +
-    "an existing install in place). A portable zip is attached too. Not code-signed yet, so SmartScreen " +
-    "will warn: *More info > Run anyway*."
-$install += "`n`n**macOS:** download ``renet-$Version-macos-universal.tar.gz``. " +
-    "**Linux:** run the installer in the README or download the ``renet-$Version-linux-<cpu>.tar.gz`` " +
-    "for your CPU. Linux packages in ``.deb`` / ``.rpm`` / ``.apk`` / ``.pkg.tar.zst`` formats are attached too."
+$install = "**Version code:** 1`n`n" +
+    "**Downloads:** ``renet-setup.exe`` (Windows x64), ``renet-linux-universal.tar.gz`` (Linux x86_64/ARM64), " +
+    "``renet-macos-intel.pkg`` (Intel), and ``renet-macos-apple-silicon.pkg`` (Apple silicon)."
 # UTF-8 without a BOM (Windows PowerShell's -Encoding utf8 adds one, which GitHub would show)
 $path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 [IO.File]::WriteAllText($path, $install + "`n`n" + $m.Groups[1].Value.Trim() + "`n", (New-Object Text.UTF8Encoding $false))

@@ -1,4 +1,5 @@
 name: ci
+
 on:
   push:
     branches: [main]
@@ -9,35 +10,29 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-15-intel]
+        os: [windows-latest, ubuntu-latest, macos-15-intel, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Loopback aliases for the engine tests
+      - name: Add loopback aliases for engine tests
         if: runner.os == 'macOS'
         run: |
           sudo ifconfig lo0 alias 127.0.0.2/32
           sudo ifconfig lo0 alias 127.0.0.3/32
       - run: go vet ./...
       - run: go test ./...
-      - name: Cross-build darwin/amd64
-        if: runner.os == 'macOS'
-        run: CGO_ENABLED=1 GOARCH=amd64 go build -o /dev/null ./cmd/renet
-
-  # The tests on every other CPU Linux packages are built for: 386 runs natively on the x86-64
-  # runner, the rest under qemu user-mode emulation (s390x is big-endian, the rest little).
   linux-arches:
-    runs-on: ubuntu-24.04   # ubuntu-latest is 26.04 now, where qemu-user-static no longer installs
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {goarch: "386"}
-          - {goarch: arm, goarm: "7", qemu: qemu-arm-static}
-          - {goarch: arm, goarm: "6", qemu: qemu-arm-static}
+          - {goarch: '386'}
+          - {goarch: arm, goarm: '7', qemu: qemu-arm-static}
+          - {goarch: arm, goarm: '6', qemu: qemu-arm-static}
           - {goarch: riscv64, qemu: qemu-riscv64-static}
           - {goarch: ppc64le, qemu: qemu-ppc64le-static}
           - {goarch: s390x, qemu: qemu-s390x-static}
@@ -54,12 +49,11 @@ jobs:
         env:
           GOARCH: ${{ matrix.goarch }}
           GOARM: ${{ matrix.goarm }}
-          CGO_ENABLED: "0"
+          CGO_ENABLED: '0'
         run: |
           go vet ./...
           go test -timeout 10m ${{ matrix.qemu && format('-exec {0}', matrix.qemu) || '' }} ./...
 
-  # System-wide mode for real, as root: TUN, routes, balancing over two uplinks, off, kill -9.
   linux-e2e:
     strategy:
       fail-fast: false
@@ -73,11 +67,10 @@ jobs:
           go-version-file: go.mod
       - run: go build -o renet ./cmd/renet
       - run: bash scripts/linux-e2e.sh ./renet
-      - name: renet logs
+      - name: Show reNet logs
         if: always()
         run: cat /tmp/renet-e2e/*.log 2>/dev/null || true
 
-  # System-wide mode for real, as root: utun, routes, relaying, off, kill -9. One NIC, so no balancing.
   macos-smoke:
     runs-on: macos-15-intel
     steps:
@@ -87,12 +80,10 @@ jobs:
           go-version-file: go.mod
       - run: go build -o renet ./cmd/renet
       - run: bash scripts/macos-smoke.sh ./renet
-      - name: renet logs
+      - name: Show reNet logs
         if: always()
         run: cat /tmp/renet-smoke*.log 2>/dev/null || true
 
-  # System-wide mode for real, as admin: Wintun, routes, the internet probe over pinned sockets,
-  # relaying and off; also with the NIC demoted to secondary and with weak host send/forwarding on.
   windows-smoke:
     runs-on: windows-latest
     steps:
@@ -101,108 +92,14 @@ jobs:
         with:
           go-version-file: go.mod
       - run: choco install innosetup --no-progress -y
-      # The release build itself, so the smoke test runs the exe that ships.
-      - shell: pwsh
+      - name: Build the shipped installer and run the system smoke test
+        shell: pwsh
         run: |
           scripts/build.ps1
           if ((Get-Item dist\renet-tray.exe).VersionInfo.ProductName -ne 'reNet') { throw 'renet-tray.exe has no version info' }
-          if ((& dist\renet.exe version) -ne 'reNet v1.1.2 (version code 1)') { throw 'renet.exe has incorrect release version metadata' }
+          if ((& dist\renet.exe version) -ne 'reNet v1.0.1 (version code 1)') { throw 'renet.exe has incorrect release version metadata' }
           go build -o dist/winfakeup.exe ./scripts/winfakeup
           scripts/windows-smoke.ps1 dist\renet.exe
-
-  # The Linux packages for every CPU and the apt, dnf/zypper, Alpine and Arch repositories, tried for
-  # real: build them, serve them on localhost, then install renet from them on Ubuntu (here),
-  # Debian, Fedora, Rocky, openSUSE, Alpine and Arch.
-  packages:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y apt-utils createrepo-c desktop-file-utils appstream rpm gnupg
-      - name: Build the packages for every CPU
-        run: |
-          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0
-          scripts/build-linux.sh 1.1.2 dist
-          ls dist | wc -l
-      - name: Validate the desktop and AppStream files
-        run: |
-          desktop-file-validate packaging/io.github.syrrnight.renet.desktop
-          appstreamcli validate --no-net packaging/io.github.syrrnight.renet.metainfo.xml
-      - name: Build signed repositories with throwaway keys
-        run: |
-          export GNUPGHOME=$(mktemp -d)
-          gpg --batch --passphrase '' --quick-generate-key 'renet CI <ci@example.invalid>' rsa3072 sign never
-          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
-          openssl genrsa -out "$RUNNER_TEMP/renet.rsa" 2048
-          openssl rsa -in "$RUNNER_TEMP/renet.rsa" -pubout -out "$RUNNER_TEMP/renet.rsa.pub"
-          GPG_KEY_ID=$key REPO_BASE_URL=http://localhost:8000 scripts/build-repos.sh dist site
-          GPG_KEY_ID=$key APK_KEY="$RUNNER_TEMP/renet.rsa" scripts/build-container-repos.sh dist site
-          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
-          echo "KEY=$key" >> "$GITHUB_ENV"
-          python3 -m http.server 8000 --directory site >/dev/null 2>&1 &
-          sleep 2
-          find site \( -name '*.db' -o -name APKINDEX.tar.gz -o -name Packages -o -name repomd.xml \) | sort
-      - name: apt install renet (Ubuntu)
-        run: |
-          curl -fsS http://localhost:8000/apt/key.gpg | sudo tee /usr/share/keyrings/renet.gpg >/dev/null
-          echo "deb [signed-by=/usr/share/keyrings/renet.gpg] http://localhost:8000/apt stable main" | sudo tee /etc/apt/sources.list.d/renet.list
-          sudo apt-get update
-          sudo apt-get install -y renet
-          getcap /usr/bin/renet | tee /dev/stderr | grep -q cap_net_admin
-          test "$(renet version)" = "reNet v1.1.2 (version code 1)"
-          desktop-file-validate /usr/share/applications/io.github.syrrnight.renet.desktop
-          test -f /usr/share/icons/hicolor/256x256/apps/renet.png
-      - name: apt install renet (Debian)
-        run: |
-          docker run --rm --network host --cap-add NET_ADMIN debian:stable bash -ec '
-            apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
-            curl -fsS -o /usr/share/keyrings/renet.gpg http://localhost:8000/apt/key.gpg
-            echo "deb [signed-by=/usr/share/keyrings/renet.gpg] http://localhost:8000/apt stable main" > /etc/apt/sources.list.d/renet.list
-            apt-get update -qq
-            apt-get install -y renet
-            test "$(renet version)" = "reNet v1.1.2 (version code 1)"'
-      - name: dnf install renet (Fedora, Rocky)
-        run: |
-          for image in fedora:latest rockylinux:9; do
-            docker run --rm --network host --cap-add NET_ADMIN --cap-add NET_RAW $image bash -ec '
-              curl -fsS -o /etc/yum.repos.d/renet.repo http://localhost:8000/rpm/renet.repo
-              dnf install -y renet
-              rpm -q renet
-              renet version'
-          done
-      - name: zypper install renet (openSUSE)
-        run: |
-          docker run --rm --network host --cap-add NET_ADMIN --cap-add NET_RAW opensuse/tumbleweed bash -ec '
-            zypper --non-interactive addrepo http://localhost:8000/rpm/renet.repo
-            # the openSUSE mirrors time out now and then: retry before calling it a failure
-            for i in 1 2 3; do
-              zypper --non-interactive --gpg-auto-import-keys refresh && break
-              [ $i = 3 ] && exit 1; sleep 15
-            done
-            zypper --non-interactive install renet
-            rpm -q renet
-            renet version'
-      - name: apk add renet (Alpine)
-        run: |
-          docker run --rm --network host --cap-add NET_ADMIN --cap-add NET_RAW alpine:3.22 sh -ec '
-            wget -qO /etc/apk/keys/renet.rsa.pub http://127.0.0.1:8000/apk/renet.rsa.pub
-            echo http://127.0.0.1:8000/apk >> /etc/apk/repositories
-            apk add renet
-            getcap /usr/bin/renet
-            renet version'
-      - name: pacman -S renet (Arch)
-        run: |
-          docker run --rm --network host --cap-add NET_ADMIN --cap-add NET_RAW -e KEY archlinux:latest bash -ec '
-            pacman-key --init
-            curl -fsS http://localhost:8000/apt/key.asc | pacman-key --add -
-            pacman-key --lsign-key "$KEY"
-            printf "\n[renet]\nSigLevel = Required\nServer = http://localhost:8000/arch/\$arch\n" >> /etc/pacman.conf
-            pacman --disable-sandbox -Sy --noconfirm renet
-            getcap /usr/bin/renet
-            renet version'
 
   nix:
     runs-on: ubuntu-latest

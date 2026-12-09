@@ -29,7 +29,8 @@ func configure(name string, _ int, ip4 netip.Prefix) (int, error) {
 		return idx, fmt.Errorf("bring up: %w", err)
 	}
 	for _, dst := range routes4 {
-		if err := netlink.RouteReplace(tunRoute(idx, dst)); err != nil {
+		// RouteAdd refuses collisions; replacing a route could strand another app's route on shutdown.
+		if err := netlink.RouteAdd(tunRoute(idx, dst)); err != nil {
 			return idx, fmt.Errorf("route %s: %w", dst, err)
 		}
 	}
@@ -39,7 +40,7 @@ func configure(name string, _ int, ip4 netip.Prefix) (int, error) {
 		logx.Printf("warning: IPv6 not captured: %v\n", err)
 	} else {
 		for _, dst := range routes6 {
-			if err := netlink.RouteReplace(tunRoute(idx, dst)); err != nil {
+			if err := netlink.RouteAdd(tunRoute(idx, dst)); err != nil {
 				logx.Printf("warning: IPv6 route %s: %v\n", dst, err)
 			}
 		}
