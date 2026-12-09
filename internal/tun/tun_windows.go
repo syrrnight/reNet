@@ -1,12 +1,11 @@
 package tun
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"net/netip"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -14,6 +13,7 @@ import (
 	"time"
 
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 	wun "golang.zx2c4.com/wireguard/tun"
 
 	"github.com/syrrnight/reNet/internal/logx"
@@ -66,7 +66,9 @@ func configure(name string, mtu int, ip4 netip.Prefix) (int, error) {
 		time.Sleep(250 * time.Millisecond)
 	}
 	// Before the capture routes: our pinned sockets must keep working the moment they exist.
-	startStrongHost(ifc.Index)
+	if err := startStrongHost(ifc.Index); err != nil {
+		return ifc.Index, fmt.Errorf("protect Windows network settings: %w", err)
+	}
 	// Windows gives Wintun adapters an MTU of 65535. Match the stack's MTU, so Windows sizes TCP
 	// segments to it and fragments bigger UDP datagrams instead of sending packets the stack drops.
 	mtuArg := "mtu=" + strconv.Itoa(mtu)
@@ -151,14 +153,20 @@ var strongHost struct {
 	stop    chan struct{}
 }
 
-var strongHostFile = filepath.Join(os.TempDir(), "renet-weakhost.txt")
+const strongHostRegistryPath = `SOFTWARE\Night\reNet\Recovery`
 
-func startStrongHost(tunIdx int) {
+func startStrongHost(tunIdx int) error {
+	if err := saveStrongHost(nil); err != nil {
+		return err
+	}
 	stop := make(chan struct{})
 	strongHost.mu.Lock()
 	strongHost.checked, strongHost.restore, strongHost.stop = map[int]bool{tunIdx: true}, nil, stop
 	strongHost.mu.Unlock()
-	syncStrongHost(stop)
+	if err := syncStrongHost(stop); err != nil {
+		stopStrongHost()
+		return err
+	}
 	go func() {
 		t := time.NewTicker(5 * time.Second) // a tether plugged in later
 		defer t.Stop()
@@ -167,18 +175,24 @@ func startStrongHost(tunIdx int) {
 			case <-stop:
 				return
 			case <-t.C:
-				syncStrongHost(stop)
+				if err := syncStrongHost(stop); err != nil {
+					logx.Printf("warning: could not update Windows network settings: %v\n", err)
+				}
 			}
 		}
 	}()
+	return nil
 }
 
-func syncStrongHost(stop chan struct{}) {
-	found, _ := nics.DiscoverNics(nil, nil)
+func syncStrongHost(stop chan struct{}) error {
+	found, err := nics.DiscoverNics(nil, nil)
+	if err != nil {
+		return err
+	}
 	strongHost.mu.Lock()
 	defer strongHost.mu.Unlock()
 	if strongHost.stop != stop {
-		return // capture was switched off meanwhile
+		return nil // capture was switched off meanwhile
 	}
 	var idx []string
 	for _, n := range found {
@@ -188,7 +202,7 @@ func syncStrongHost(stop chan struct{}) {
 		}
 	}
 	if len(idx) == 0 {
-		return
+		return nil
 	}
 	// Get-NetIPInterface prints enum names, which unlike netsh's output are not translated.
 	// HideWindow: without it, every new adapter flashes a PowerShell console (#10).
@@ -199,8 +213,7 @@ func syncStrongHost(stop chan struct{}) {
 	ps.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	out, err := ps.Output()
 	if err != nil {
-		logx.Printf("warning: could not check the adapters' weak host setting: %v\n", err)
-		return
+		return fmt.Errorf("check adapter settings: %w", err)
 	}
 	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
 		f := strings.Fields(line) // IPv4 14 Enabled Disabled
@@ -211,17 +224,24 @@ func syncStrongHost(stop chan struct{}) {
 		if fam != "ipv4" && fam != "ipv6" {
 			continue
 		}
+		if !validIfIndex(f[1]) || !validEnabledState(f[2]) || !validEnabledState(f[3]) {
+			continue
+		}
+		restore := fmt.Sprintf("%s %s weakhostsend=%s forwarding=%s", fam, f[1], strings.ToLower(f[2]), strings.ToLower(f[3]))
+		next := append(append([]string(nil), strongHost.restore...), restore)
+		if err := saveStrongHost(next); err != nil {
+			return fmt.Errorf("save recovery settings: %w", err)
+		}
+		strongHost.restore = next
 		if err := run("netsh", "interface", fam, "set", "interface", "interface="+f[1],
 			"weakhostsend=disabled", "forwarding=disabled", "store=active"); err != nil {
 			logx.Printf("warning: %v\n", err)
 			continue
 		}
-		strongHost.restore = append(strongHost.restore, fmt.Sprintf("%s %s weakhostsend=%s forwarding=%s",
-			fam, f[1], strings.ToLower(f[2]), strings.ToLower(f[3])))
 		logx.Printf("note: turned off weak host send and forwarding on adapter %s (%s) while merging; "+
 			"Windows ignores pinned connections there. Sharing its connection (Mobile Hotspot) pauses until renet is off.\n", f[1], f[0])
 	}
-	os.WriteFile(strongHostFile, []byte(strings.Join(strongHost.restore, "\n")), 0o600)
+	return nil
 }
 
 func stopStrongHost() {
@@ -231,26 +251,112 @@ func stopStrongHost() {
 		close(strongHost.stop)
 		strongHost.stop = nil
 	}
-	putBack(strongHost.restore)
-	strongHost.restore = nil
-	os.Remove(strongHostFile)
-}
-
-// restoreStrongHost puts back what a crashed run turned off.
-func restoreStrongHost() {
-	b, err := os.ReadFile(strongHostFile)
-	if err != nil {
+	if err := putBack(strongHost.restore); err != nil {
+		logx.Printf("warning: could not restore Windows network settings: %v\n", err)
 		return
 	}
-	putBack(strings.Split(strings.TrimSpace(string(b)), "\n"))
-	os.Remove(strongHostFile)
+	strongHost.restore = nil
+	if err := clearStrongHost(); err != nil {
+		logx.Printf("warning: could not clear Windows recovery settings: %v\n", err)
+	}
 }
 
-func putBack(lines []string) {
+// restoreStrongHost restores state left in the administrator-only registry key after a crash.
+func restoreStrongHost() {
+	lines, err := readStrongHost()
+	if err != nil {
+		if !errors.Is(err, registry.ErrNotExist) {
+			logx.Printf("warning: could not read Windows recovery settings: %v\n", err)
+		}
+		return
+	}
+	if err := putBack(lines); err != nil {
+		logx.Printf("warning: could not restore Windows network settings: %v\n", err)
+		return
+	}
+	if err := clearStrongHost(); err != nil {
+		logx.Printf("warning: could not clear Windows recovery settings: %v\n", err)
+	}
+}
+
+func putBack(lines []string) error {
+	var lastErr error
 	for _, l := range lines {
-		f := strings.Fields(l) // ipv4 14 weakhostsend=enabled forwarding=disabled
-		if len(f) == 4 {
-			run("netsh", "interface", f[0], "set", "interface", "interface="+f[1], f[2], f[3], "store=active")
+		family, index, weakHost, forwarding, ok := parseStrongHostRestore(l)
+		if !ok {
+			lastErr = fmt.Errorf("invalid Windows network recovery entry")
+			continue
+		}
+		if err := run("netsh", "interface", family, "set", "interface", "interface="+index, weakHost, forwarding, "store=active"); err != nil {
+			lastErr = err
 		}
 	}
+	return lastErr
+}
+
+func parseStrongHostRestore(line string) (family, index, weakHost, forwarding string, ok bool) {
+	f := strings.Fields(line)
+	if len(f) != 4 || (f[0] != "ipv4" && f[0] != "ipv6") || !validIfIndex(f[1]) ||
+		!validSetting(f[2], "weakhostsend") || !validSetting(f[3], "forwarding") {
+		return "", "", "", "", false
+	}
+	return f[0], f[1], strings.ToLower(f[2]), strings.ToLower(f[3]), true
+}
+
+func validIfIndex(s string) bool {
+	n, err := strconv.Atoi(s)
+	return err == nil && n > 0
+}
+
+func validEnabledState(s string) bool {
+	return strings.EqualFold(s, "enabled") || strings.EqualFold(s, "disabled")
+}
+
+func validSetting(s, name string) bool {
+	prefix := name + "="
+	if !strings.HasPrefix(strings.ToLower(s), prefix) {
+		return false
+	}
+	return validEnabledState(strings.TrimPrefix(strings.ToLower(s), prefix))
+}
+
+func saveStrongHost(lines []string) error {
+	key, _, err := registry.CreateKey(registry.LOCAL_MACHINE, strongHostRegistryPath, registry.SET_VALUE)
+	if err != nil {
+		return err
+	}
+	defer key.Close()
+	return key.SetStringValue("Restore", strings.Join(lines, "\n"))
+}
+
+func readStrongHost() ([]string, error) {
+	key, err := registry.OpenKey(registry.LOCAL_MACHINE, strongHostRegistryPath, registry.QUERY_VALUE)
+	if err != nil {
+		return nil, err
+	}
+	defer key.Close()
+	text, _, err := key.GetStringValue("Restore")
+	if err != nil {
+		return nil, err
+	}
+	if text == "" {
+		return nil, nil
+	}
+	return strings.Split(text, "\n"), nil
+}
+
+func clearStrongHost() error {
+	key, err := registry.OpenKey(registry.LOCAL_MACHINE, strongHostRegistryPath, registry.SET_VALUE)
+	if err != nil {
+		if errors.Is(err, registry.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	defer key.Close()
+	err = key.DeleteValue("Restore")
+	if errors.Is(err, registry.ErrNotExist) {
+		return nil
+	}
+	return err
 }

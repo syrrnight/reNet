@@ -15,7 +15,7 @@ licenses (license texts are in each project's repository and in the Go module ca
 
 ## Wintun
 
-The installer and portable zip include `wintun.dll`, the prebuilt, signed driver from
+The Windows installer includes `wintun.dll`, the prebuilt, signed driver from
 <https://www.wintun.net/>, unmodified, under the Prebuilt Binaries License. Copyright (C) 2018-2021
 WireGuard LLC. The license text is shipped next to it as `wintun-LICENSE.txt`. The DLL is not stored
 in this repository: `scripts/fetch-wintun.ps1` downloads it and verifies its SHA-256 and its

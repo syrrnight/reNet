@@ -35,7 +35,7 @@ How it works and where things live: [docs/DEVELOPING.md](docs/DEVELOPING.md).
 
 - Keep each pull request small and about one thing. Say what it changes and why, and how you tested it.
 - OS-specific code goes in `_windows.go`, `_linux.go` or `_darwin.go` files next to the shared code.
-- Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for anything a user would notice.
+- Add a dated version section to [CHANGELOG.md](CHANGELOG.md) for anything a user would notice.
 - If you change Go dependencies, update `vendorHash` in `nix/package.nix` (`nix build` prints the new one).
 - Keep the README in simple words.
 

@@ -335,6 +335,8 @@ func main() {
 		}
 	case "tray":
 		cmdTray(args)
+	case "update":
+		cmdUpdate(args)
 	case "run":
 		cmdRun(args)
 	case "on", "off", "quit":

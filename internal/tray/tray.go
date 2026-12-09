@@ -23,6 +23,7 @@ import (
 	"github.com/syrrnight/reNet/internal/provider"
 	"github.com/syrrnight/reNet/internal/state"
 	"github.com/syrrnight/reNet/internal/tun"
+	"github.com/syrrnight/reNet/internal/update"
 )
 
 const trayRows = 4 // adapters shown in the menu; extra rows stay hidden
@@ -65,9 +66,13 @@ type trayUI struct {
 	speedItem                                        *menuItem // macOS and Windows, else nil
 	showSpeed                                        bool
 	lastSpeed                                        string
-	checkUpdates, updateShown                        atomic.Bool
+	checkUpdates, updateBusy                         atomic.Bool
 	recheck                                          chan struct{}
-	newRelease                                       chan string // from watchUpdates to the menu loop
+	newRelease                                       chan update.Release // from watchUpdates to the menu loop
+	updateProgress                                   chan string
+	updateDone                                       chan error
+	availableRelease                                 *update.Release
+	updateTag                                        string
 	rows                                             []*menuItem
 	lastOn                                           *bool
 	lastHeader                                       string
@@ -132,7 +137,9 @@ func (u *trayUI) setupMenu() *menuItem {
 	u.signInItem = addMenuItemCheckbox("Start at Sign-In", "Starts reNet when you sign in, with no password or admin prompt.", platform.AutostartEnabled())
 	u.checkUpdates.Store(!settings.NoUpdateCheck)
 	u.recheck = make(chan struct{}, 1)
-	u.newRelease = make(chan string)
+	u.newRelease = make(chan update.Release)
+	u.updateProgress = make(chan string, 1)
+	u.updateDone = make(chan error, 1)
 	u.updatesItem = addMenuItemCheckbox("Check For Updates", "Asks GitHub for the newest release number at start and every 6 hours.", !settings.NoUpdateCheck)
 	u.showSpeed = !settings.HideSpeed
 	if runtime.GOOS == "darwin" || runtime.GOOS == "windows" { // Linux panels: renet status -waybar
@@ -247,6 +254,14 @@ func (u *trayUI) onReady() {
 				if u.checkUpdates.Load() { // not unticked meanwhile
 					u.showUpdate(latest)
 				}
+			case progress := <-u.updateProgress:
+				u.versionItem.SetTitle(progress)
+				u.versionItem.SetTooltip(progress)
+			case err := <-u.updateDone:
+				u.finishUpdate(err)
+				if err == nil {
+					return
+				}
 			case <-u.updatesItem.ClickedCh:
 				on := !u.updatesItem.Checked()
 				u.lastErr = ""
@@ -262,8 +277,18 @@ func (u *trayUI) onReady() {
 				}
 				u.setUpdateCheck(on)
 			case <-u.versionItem.ClickedCh:
-				if err := platform.OpenURL(u.versionURL()); err != nil {
-					logx.Printf("error: opening the release page: %v\n", err)
+				if u.updateBusy.Load() {
+					continue
+				}
+				if u.availableRelease == nil {
+					if u.checkUpdates.Load() {
+						select {
+						case u.recheck <- struct{}{}:
+						default:
+						}
+					}
+				} else {
+					u.startUpdate(*u.availableRelease)
 				}
 			case c := <-u.limitClicks:
 				if c.name != "" {

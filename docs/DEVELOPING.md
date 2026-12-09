@@ -1,4 +1,4 @@
-# Developing renet
+# Developing reNet
 
 Technical notes for people who want to build, change or understand renet. For installing and using it, see the [README](../README.md).
 
@@ -100,7 +100,9 @@ Needs Go (see `go.mod`) and, for the Windows installer, [Inno Setup 6](https://j
 go test ./...                       # uses loopback aliases as fake adapters; no second link needed
 go build -o renet ./cmd/renet   # Linux, macOS (macOS needs the Xcode command line tools)
 nix build                           # Linux, with Nix: result/bin/renet
-scripts\build.ps1 -Version 0.1.0    # dist\: renet.exe, renet-tray.exe, installer, portable zip
+scripts\build.ps1 -Version 1.0.1 -VersionCode 1 # dist\: Windows installer
+scripts/build-linux.sh 1.0.1 1 dist            # Linux x86_64 + ARM64 bundle (Linux/macOS)
+scripts/build-macos.sh 1.0.1 1 arm64 dist      # Apple silicon package (macOS)
 ```
 
 `wintun.dll` is not in the repo: `scripts\fetch-wintun.ps1` downloads it and verifies its SHA-256 and its
@@ -111,7 +113,7 @@ go build -o renet.exe .\cmd\renet
 scripts\fetch-wintun.ps1 -OutDir .
 ```
 
-Releases are built by GitHub Actions when a `vX.Y.Z` tag is pushed (`.github/workflows/release.yml`).
+Releases are built by GitHub Actions when a `vX.Y.Z` tag is pushed (`.github/workflows/release.yml`). Each release contains a Windows installer, one universal Linux bundle, and separate Intel and Apple silicon macOS packages.
 Add the version's section to `CHANGELOG.md` first: it becomes the release notes, and the release fails
 without it (`scripts\release-notes.ps1 -Version X.Y.Z` previews them).
 Layout: `cmd/renet` is the command line; `internal/engine` the scheduler, balancer, probes and
