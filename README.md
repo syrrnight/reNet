@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="internal/icon/renet.png" alt="reNet app icon" width="144">
+</p>
+
 # reNet
 
 reNet spreads new network connections across Wi-Fi, Ethernet, and phone hotspots. It runs on Windows, macOS, and Linux. It needs no account, VPN, or server.
