@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="loader-active">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,6 +28,10 @@
       line-height: 1.5;
     }
     * { box-sizing: border-box; }
+    .split-line, .split-line-mask { position: relative; display: block; }
+    .split-line-mask { overflow: clip; }
+    .split-char, .split-word { position: relative; display: inline-block; }
+    .split-char { transform-origin: center bottom; }
     html { scroll-padding-top: 84px; }
     body {
       min-width: 320px;
@@ -194,9 +198,19 @@
       :root { --secondary: #c8ccd4; --tertiary: #adb4c0; --line: rgb(255 255 255 / 28%); }
     }
   </style>
+  <link rel="stylesheet" href="motion/loader.css">
+  <noscript><style>
+    html.loader-active, html.loader-active body { overflow: auto; overscroll-behavior: auto; }
+    .page-wrapper:not([data-loader="done"]) { height: auto; overflow: visible; background: transparent; }
+    .page-wrapper:not([data-loader="done"]) .page-container { opacity: 1; pointer-events: auto; }
+    .loader-wrapper, #background { display: none; }
+  </style></noscript>
 </head>
 <body>
+<div class="page-wrapper" data-loader="loading">
   <canvas class="hero-field" id="background" aria-hidden="true"></canvas>
+  <div class="loader-wrapper" role="status" aria-label="Loading">0</div>
+  <div class="page-container">
   <header class="site-header">
     <div class="wrap nav-row">
       <a class="brand" href="#top" aria-label="reNet home">reNet</a>
@@ -210,17 +224,17 @@
   </header>
 
   <main id="top" class="wrap">
-    <div class="hero">
+    <div class="hero" data-hero>
       <div class="hero-head">
-        <img class="app-icon" src="icon.png" alt="reNet app icon" width="94" height="94">
+        <img class="app-icon" data-hero-mark src="icon.png" alt="reNet app icon" width="94" height="94">
         <div class="hero-head-copy">
           <p class="eyebrow">reNet · connection manager</p>
           <p class="hero-kicker">Wi-Fi / Ethernet / phone hotspot</p>
         </div>
       </div>
       <div class="hero-center">
-        <h1>reNet</h1>
-        <p class="lead">More room for the connections you already have.</p>
+        <h1 data-reveal="title">reNet</h1>
+        <p class="lead" data-reveal="paragraph" data-hero-copy>More room for the connections you already have.</p>
         <div class="hero-actions">
           <a class="button" id="primary-download" href="#downloads">Choose a download</a>
           <a class="button button-secondary" href="#downloads">See all platforms</a>
@@ -229,42 +243,42 @@
         <p class="release-status" id="release-status" role="status" aria-live="polite">Downloads are served from GitHub Releases.</p>
       </div>
       <div class="hero-bottom">
-        <p class="hero-bottom-note">No account. No relay server. Your adapters, working together.</p>
-        <div class="hero-scroll"><span>(Scroll to discover)</span><span>/01</span></div>
+        <p class="hero-bottom-note" data-reveal="paragraph">No account. No relay server. Your adapters, working together.</p>
+        <div class="hero-scroll" data-hero-indicator><span>(Scroll to discover)</span><span>/01</span></div>
       </div>
     </div>
 
     <section id="how-it-works">
       <div class="section-heading">
         <p class="eyebrow">/02 · How it works</p>
-        <h2>One connection. One path.</h2>
-        <p>reNet routes traffic between your apps and your own network adapters. It does not send your traffic through a reNet server.</p>
+        <h2 data-reveal="title">One connection. One path.</h2>
+        <p data-reveal="paragraph">reNet routes traffic between your apps and your own network adapters. It does not send your traffic through a reNet server.</p>
       </div>
       <div class="hero-detail" aria-label="Connection details">
         <div class="detail-cell">
           <span class="detail-label">One connection</span>
-          <p><strong>One link at a time.</strong> An individual connection is limited by the adapter it starts on.</p>
+          <p data-reveal="paragraph"><strong>One link at a time.</strong> An individual connection is limited by the adapter it starts on.</p>
         </div>
         <div class="detail-cell">
           <span class="detail-label">Several connections</span>
-          <p><strong>More links in use.</strong> Apps with multiple connections can spread them across available adapters.</p>
+          <p data-reveal="paragraph"><strong>More links in use.</strong> Apps with multiple connections can spread them across available adapters.</p>
         </div>
       </div>
       <div class="steps">
         <article class="step">
           <span class="step-number">01</span>
-          <h3>Connect your links</h3>
-          <p>Use Wi-Fi, Ethernet, or a phone hotspot together.</p>
+          <h3 data-reveal="services">Connect your links</h3>
+          <p data-reveal="paragraph">Use Wi-Fi, Ethernet, or a phone hotspot together.</p>
         </article>
         <article class="step">
           <span class="step-number">02</span>
-          <h3>Start an app connection</h3>
-          <p>reNet gives each new connection one available physical adapter.</p>
+          <h3 data-reveal="services">Start an app connection</h3>
+          <p data-reveal="paragraph">reNet gives each new connection one available physical adapter.</p>
         </article>
         <article class="step">
           <span class="step-number">03</span>
-          <h3>Keep it steady</h3>
-          <p>Existing connections stay on their original adapter while new ones use available links.</p>
+          <h3 data-reveal="services">Keep it steady</h3>
+          <p data-reveal="paragraph">Existing connections stay on their original adapter while new ones use available links.</p>
         </article>
       </div>
     </section>
@@ -273,8 +287,8 @@
       <div class="download-heading">
         <div class="section-heading">
           <p class="eyebrow">/03 · Downloads</p>
-          <h2>Choose your build.</h2>
-          <p>Windows, Linux, and macOS. Separate installers are available for Intel and Apple silicon Macs.</p>
+          <h2 data-reveal="title">Choose your build.</h2>
+          <p data-reveal="paragraph">Windows, Linux, and macOS. Separate installers are available for Intel and Apple silicon Macs.</p>
         </div>
       </div>
       <div class="grid">
@@ -288,20 +302,20 @@
     <section id="about">
       <div class="section-heading">
         <p class="eyebrow">/04 · About</p>
-        <h2>Direct by design.</h2>
+        <h2 data-reveal="title">Direct by design.</h2>
       </div>
       <div class="copy">
-        <p>reNet creates a virtual network adapter and assigns each new connection to one physical adapter. Its scheduler considers link health, measured throughput, and current load. A single long-lived connection stays on one link.</p>
-        <p>reNet is not a VPN and does not encrypt traffic. It needs no account, relay server, analytics, or telemetry.</p>
-        <p><strong>ISP names:</strong> when enabled, reNet checks each adapter’s provider using <a href="https://ipwho.is/">ipwho.is</a>, with <a href="https://ipinfo.io/">ipinfo.io</a> as a fallback. Those services can see the adapter’s public IP. Turn off <em>Show ISP Names</em> in the tray menu to stop these lookups.</p>
-        <p>Release checks use GitHub. Connection checks use Cloudflare (<code>1.1.1.1</code>) and Google (<code>8.8.8.8</code>) over port 443 to see whether each adapter can reach the internet.</p>
+        <p data-reveal="paragraph">reNet creates a virtual network adapter and assigns each new connection to one physical adapter. Its scheduler considers link health, measured throughput, and current load. A single long-lived connection stays on one link.</p>
+        <p data-reveal="paragraph">reNet is not a VPN and does not encrypt traffic. It needs no account, relay server, analytics, or telemetry.</p>
+        <p data-reveal="paragraph"><strong>ISP names:</strong> when enabled, reNet checks each adapter’s provider using <a href="https://ipwho.is/">ipwho.is</a>, with <a href="https://ipinfo.io/">ipinfo.io</a> as a fallback. Those services can see the adapter’s public IP. Turn off <em>Show ISP Names</em> in the tray menu to stop these lookups.</p>
+        <p data-reveal="paragraph">Release checks use GitHub. Connection checks use Cloudflare (<code>1.1.1.1</code>) and Google (<code>8.8.8.8</code>) over port 443 to see whether each adapter can reach the internet.</p>
       </div>
     </section>
 
     <section id="changes">
       <div class="section-heading">
         <p class="eyebrow">/05 · Changelog</p>
-        <h2>What’s new.</h2>
+        <h2 data-reveal="title">What’s new.</h2>
       </div>
       <div class="changelog">
         <p class="version">v1.0.1<small>Version code 1 · First release</small></p>
@@ -324,6 +338,7 @@
       </span>
     </div>
   </footer>
+  </div>
 
   <script>
     const downloads = {
@@ -436,27 +451,7 @@
     detectDevice();
     loadRelease();
   </script>
-  <script type="module">
-    let backgroundLoaded = false;
-    function loadBackground() {
-      if (backgroundLoaded) return;
-      backgroundLoaded = true;
-      import("./background/main.js").catch(error => {
-        backgroundLoaded = false;
-        document.body.classList.add("background-fallback");
-        console.error("reNet background renderer unavailable", error);
-      });
-    }
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionPreference.matches) document.body.classList.add("background-fallback");
-    else loadBackground();
-    motionPreference.addEventListener?.("change", event => {
-      if (event.matches) document.body.classList.add("background-fallback");
-      else {
-        document.body.classList.remove("background-fallback");
-        loadBackground();
-      }
-    });
-  </script>
+  <script type="module" src="motion/bootstrap.js"></script>
+</div>
 </body>
 </html>

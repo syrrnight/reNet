@@ -9,7 +9,9 @@ globalThis.backgroundSettings=settings;
 const status=document.querySelector('#background-status');
 const canvas=document.querySelector('#background');
 const scope=effectScope();
-function showError(error){console.error('reNet background renderer unavailable',error);document.body.classList.add('background-fallback');if(status){status.hidden=false;status.textContent='The animated background could not load.';}}
+let resolveBackgroundReady;
+export const backgroundReady=new Promise(resolve=>{resolveBackgroundReady=resolve;});
+function showError(error){console.error('reNet background renderer unavailable',error);document.body.classList.add('background-fallback');if(status){status.hidden=false;status.textContent='The animated background could not load.';}resolveBackgroundReady();}
 window.addEventListener('backgrounderror',event=>showError(event.detail));
-try{scope.run(()=>{if(!canvas)throw new Error('Background canvas not found');mountBackground(canvas,{preset:'home'});const state=backgroundState();watch(state.ready,ready=>{if(ready&&status)status.hidden=true;},{immediate:true});});}catch(error){showError(error);}
+try{scope.run(()=>{if(!canvas)throw new Error('Background canvas not found');mountBackground(canvas,{preset:'home'});const state=backgroundState();watch(state.ready,ready=>{if(ready){if(status)status.hidden=true;resolveBackgroundReady();}},{immediate:true});});}catch(error){showError(error);}
 window.addEventListener('pagehide',()=>scope.stop(),{once:true});
