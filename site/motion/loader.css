@@ -1,5 +1,6 @@
 .page-wrapper { position: relative; isolation: isolate; min-height: 100dvh; }
 .page-container { position: relative; z-index: 1; min-height: 100dvh; opacity: 1; transition: opacity 360ms ease; }
+.page-container::before { position: fixed; z-index: -1; inset: 0; background: rgb(1 5 7 / 66%); content: ""; pointer-events: none; }
 .page-wrapper:not([data-loader="done"]) { height: 100dvh; overflow: hidden; background-color: #000; }
 .page-wrapper:not([data-loader="done"]) .page-container { opacity: 0; pointer-events: none; }
 .page-wrapper[data-loader="done"] .page-container { opacity: 1; pointer-events: auto; }
