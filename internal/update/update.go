@@ -19,7 +19,7 @@ import (
 )
 
 // Repo is where releases are read from.
-const Repo = "syrrnight/reNet"
+const Repo = "syrrnight/renet"
 
 // ReleasesURL is the page for release notes and manual downloads.
 const ReleasesURL = "https://github.com/" + Repo + "/releases/latest"

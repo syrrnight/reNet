@@ -3,178 +3,311 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Download reNet for Windows, macOS, and Linux.">
-  <meta name="theme-color" content="#000000">
-  <title>reNet — downloads</title>
+  <meta name="description" content="reNet distributes new network connections across Wi-Fi, Ethernet, and phone hotspots.">
+  <meta name="theme-color" content="#050608">
+  <link rel="icon" href="icon.png">
+  <link rel="canonical" href="https://syrrnight.github.io/renet/">
+  <title>reNet — make room for every connection</title>
   <style>
     :root {
       color-scheme: dark;
-      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #000;
-      color: #f5f5f7;
-      --ink: #f5f5f7;
-      --secondary: #a1a1a6;
-      --line: #38383a;
-      --panel: #1c1c1e;
-      --card: #2c2c2e;
-      --blue: #2997ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-optical-sizing: auto;
+      background: #050608;
+      color: #f5f6fa;
+      --page: #050608;
+      --label: #f5f6fa;
+      --secondary: #a2a8b5;
+      --tertiary: #7c8492;
+      --line: rgb(255 255 255 / 17%);
+      --content: 1100px;
+      font-size: 16px;
+      line-height: 1.5;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #000; }
-    a { color: var(--blue); }
-    a:focus-visible { outline: 3px solid #64d2ff; outline-offset: 4px; border-radius: 4px; }
-    .wrap { width: min(1040px, calc(100% - 48px)); margin: 0 auto; }
-    header { display: flex; align-items: center; justify-content: space-between; min-height: 58px; border-bottom: 1px solid var(--line); }
-    .wordmark { color: var(--ink); font-size: 1.05rem; font-weight: 650; letter-spacing: -.035em; text-decoration: none; }
-    nav { display: flex; gap: 26px; font-size: .84rem; }
-    nav a { color: var(--ink); text-decoration: none; }
-    nav a:hover, footer a:hover { text-decoration: underline; }
-    main { padding: clamp(58px, 8vw, 94px) 0 clamp(64px, 8vw, 92px); text-align: center; }
-    .app-icon { display: block; width: 112px; height: 112px; margin: 0 auto 28px; border-radius: 25px; }
-    .eyebrow { margin: 0 0 12px; color: var(--secondary); font-size: .95rem; font-weight: 600; }
-    h1 { max-width: 900px; margin: 0 auto; color: var(--ink); font-size: clamp(2.8rem, 7.7vw, 5.5rem); font-weight: 650; letter-spacing: -.065em; line-height: 1.02; }
-    .lead { max-width: 650px; margin: 22px auto 34px; color: var(--secondary); font-size: clamp(1.08rem, 2vw, 1.3rem); line-height: 1.45; }
-    .download-card { display: flex; flex-direction: column; align-items: center; gap: 17px; width: min(680px, 100%); margin: 0 auto; padding: 27px 28px 25px; border-radius: 24px; background: var(--panel); }
-    .download-card h2 { margin: 0 0 4px; font-size: 1.18rem; font-weight: 600; letter-spacing: -.02em; }
-    .download-card p { margin: 0; color: var(--secondary); }
-    .button { display: inline-block; min-height: 44px; border-radius: 999px; padding: 10px 21px; background: #0a84ff; color: #fff; font-size: 1rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s ease; }
-    .button:hover { background: #409cff; }
-    .button[aria-disabled="true"] { opacity: .55; pointer-events: none; }
-    .status { min-height: 1.5em; margin-top: 7px !important; font-size: .82rem; }
-    section { padding: 58px 0; border-top: 1px solid var(--line); }
-    section h2 { margin: 0 0 20px; font-size: clamp(1.7rem, 4vw, 2.15rem); font-weight: 600; letter-spacing: -.04em; }
-    #downloads { margin: 0 0 22px; padding: clamp(27px, 5vw, 48px); border: 0; border-radius: 28px; background: var(--panel); }
-    #downloads h2 { text-align: center; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .build { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 90px; padding: 19px 21px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
-    .build strong { display: block; font-size: 1.02rem; font-weight: 600; }
-    .build small { display: block; margin-top: 3px; color: var(--secondary); font-size: .86rem; }
-    .build a { font-size: .9rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-    .build a:hover { text-decoration: underline; }
-    .copy { max-width: 760px; color: var(--secondary); font-size: 1.02rem; }
-    .copy p { margin: 0 0 14px; }
-    .copy strong { color: var(--ink); }
-    .changelog { margin: 0; padding-left: 20px; color: var(--secondary); }
-    .changelog li { margin: 8px 0; padding-left: 4px; }
-    footer { display: flex; justify-content: space-between; gap: 18px; padding: 24px 0 36px; border-top: 1px solid var(--line); color: var(--secondary); font-size: .86rem; }
+    html { scroll-padding-top: 84px; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--page);
+      color: var(--label);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid #8bc5ff; outline-offset: 4px; border-radius: 7px; }
+    .wrap { width: min(var(--content), calc(100% - 48px)); margin-inline: auto; }
+    .site-header {
+      position: sticky;
+      z-index: 5;
+      top: 0;
+      border-bottom: 1px solid var(--line);
+      background: rgb(8 10 15 / 78%);
+      backdrop-filter: saturate(150%) blur(18px);
+      -webkit-backdrop-filter: saturate(150%) blur(18px);
+    }
+    .nav-row { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--label); font-size: 1rem; font-weight: 650; letter-spacing: -.035em; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 30px); }
+    nav a { display: inline-flex; min-height: 44px; align-items: center; color: var(--secondary); font-size: .84rem; text-decoration: none; transition: color 140ms ease; }
+    nav a:hover { color: var(--label); }
+    .github-link { color: var(--label); }
+    .hero { position: relative; isolation: isolate; display: flex; width: 100vw; min-height: clamp(680px, calc(100svh - 62px), 920px); flex-direction: column; justify-content: center; overflow: hidden; margin-left: calc(50% - 50vw); padding: 30px max(24px, calc((100vw - var(--content)) / 2)) 22px; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 72% 48%, rgb(77 105 156 / 15%), transparent 52%); text-align: left; }
+    .hero::before { position: absolute; z-index: -1; inset: 4% -8% 4% 10%; background-image: radial-gradient(circle, rgb(185 205 242 / 42%) .7px, transparent .9px); background-size: 5px 5px; content: ""; opacity: .45; -webkit-mask-image: radial-gradient(ellipse at 70% 58%, #000 0, transparent 66%); mask-image: radial-gradient(ellipse at 70% 58%, #000 0, transparent 66%); pointer-events: none; }
+    .hero > * { position: relative; z-index: 1; width: min(var(--content), 100%); margin-right: auto; margin-left: auto; }
+    .app-icon { display: block; width: 52px; height: 52px; margin-top: 0; margin-bottom: 30px; margin-left: 0; border-radius: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / 36%); }
+    .eyebrow { margin: 0 0 13px; color: #a9c7f6; font-size: .72rem; font-weight: 650; letter-spacing: .13em; line-height: 1.3; text-transform: uppercase; }
+    h1 { max-width: 100%; margin: 0 0 26px -.055em; font-size: clamp(5rem, 22vw, 20rem); font-weight: 720; letter-spacing: -.095em; line-height: .78; white-space: nowrap; }
+    .lead { max-width: 650px; margin: 0 0 26px; color: var(--secondary); font-size: clamp(1.12rem, 2.3vw, 1.45rem); letter-spacing: -.025em; line-height: 1.42; }
+    .hero > .device-copy { max-width: 650px; margin: 12px auto 0; color: var(--secondary); font-size: .84rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 12px; }
+    .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; border: 1px solid var(--label); border-radius: 999px; padding: 0 19px; background: var(--label); color: #080a0f; font-size: .88rem; font-weight: 650; letter-spacing: -.01em; text-decoration: none; transition: background-color 140ms ease, transform 180ms cubic-bezier(.2,.8,.2,1); }
+    .button:hover { background: #dce7fa; }
+    .button:active { transform: scale(.975); background: #c5d7f5; transition-duration: 90ms; }
+    .button-secondary { border-color: var(--line); background: transparent; color: var(--label); }
+    .button-secondary:hover { background: rgb(255 255 255 / 10%); }
+    .button-secondary:active { background: rgb(255 255 255 / 14%); }
+    .release-status { min-height: 1.5em; margin: 9px 0 0; color: var(--tertiary); font-size: .76rem; }
+    .hero-detail { display: grid; grid-template-columns: 1fr 1fr; max-width: none; margin: 48px auto 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; text-align: left; overflow: visible; }
+    .detail-cell { padding: 14px 24px 0 0; }
+    .detail-cell + .detail-cell { border-left: 1px solid var(--line); padding-left: 24px; }
+    .detail-label { display: block; margin-bottom: 8px; color: var(--tertiary); font-size: .69rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+    .detail-cell p { margin: 0; color: var(--secondary); font-size: .86rem; line-height: 1.5; }
+    .detail-cell strong { color: var(--label); font-weight: 590; }
+    .hero-scroll { display: flex; width: min(var(--content), 100%); align-items: center; justify-content: space-between; margin: 20px auto 0; color: var(--tertiary); font-size: .65rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    section { padding: 76px 0; border-top: 1px solid var(--line); }
+    .section-heading { display: grid; max-width: none; grid-template-columns: 1fr 1fr; align-items: start; gap: 32px; margin-bottom: 42px; }
+    .section-heading h2 { margin: 0; font-size: clamp(2.5rem, 5.7vw, 4.7rem); font-weight: 590; letter-spacing: -.07em; line-height: .98; }
+    .section-heading p { max-width: 540px; margin: 0; color: var(--secondary); font-size: .98rem; }
+    .section-heading .eyebrow { grid-column: 1 / -1; margin-bottom: -18px; }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+    .step { min-height: 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+    .step-number { display: block; margin-bottom: 23px; color: #a9c7f6; font-size: .7rem; font-variant-numeric: tabular-nums; font-weight: 650; letter-spacing: .1em; }
+    .step h3 { margin: 0 0 7px; font-size: 1rem; font-weight: 610; letter-spacing: -.025em; }
+    .step p { max-width: 300px; margin: 0; color: var(--secondary); font-size: .87rem; }
+    #how-it-works { border-top: 0; }
+    #downloads { padding-top: 76px; }
+    .download-heading { display: block; margin-bottom: 35px; }
+    .download-heading .section-heading { margin: 0; }
+    .grid { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); }
+    .build { display: flex; min-height: 88px; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; transition: padding 180ms cubic-bezier(.2,.8,.2,1), color 140ms ease; }
+    .build:hover { padding-left: 12px; background: transparent; }
+    .build strong { display: block; font-size: 1rem; font-weight: 610; letter-spacing: -.02em; }
+    .build small { display: block; margin-top: 4px; color: var(--secondary); font-size: .81rem; }
+    .build a { min-width: 120px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 0; padding: 0 14px; color: #a9c7f6; font-size: .8rem; font-weight: 630; text-decoration: none; transition: background-color 140ms ease, transform 180ms cubic-bezier(.2,.8,.2,1); }
+    .build a:hover { background: rgb(54 148 255 / 12%); }
+    .build a:active { transform: scale(.975); transition-duration: 90ms; }
+    .copy { max-width: 790px; color: var(--secondary); font-size: 1rem; }
+    #about .copy { display: grid; max-width: none; grid-template-columns: 1fr 1fr; gap: 12px 46px; }
+    .copy p { margin: 0 0 15px; }
+    .copy p:last-child { margin-bottom: 0; }
+    .copy strong { color: var(--label); font-weight: 590; }
+    .copy a { color: #85bdff; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .changelog { display: grid; grid-template-columns: minmax(210px, .75fr) 1fr; gap: 45px; max-width: none; padding-top: 4px; }
+    .version { margin: 0; font-size: 1.08rem; font-weight: 620; letter-spacing: -.025em; }
+    .version small { display: block; margin-top: 5px; color: var(--tertiary); font-size: .83rem; font-weight: 450; letter-spacing: 0; }
+    .changelog ul { margin: 0; padding-left: 20px; color: var(--secondary); }
+    .changelog li { margin: 0 0 8px; padding-left: 3px; }
+    footer { padding: 24px 0 34px; border-top: 1px solid var(--line); color: var(--tertiary); font-size: .84rem; }
+    .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
     footer a { color: var(--secondary); text-decoration: none; }
-    @media (max-width: 640px) {
-      .wrap { width: min(1040px, calc(100% - 32px)); }
-      header { min-height: 54px; flex-wrap: wrap; gap: 10px; padding: 10px 0; }
-      nav { flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; font-size: .78rem; }
-      main { padding-top: 55px; }
-      .app-icon { width: 92px; height: 92px; margin-bottom: 23px; border-radius: 21px; }
-      .download-card { padding: 24px 18px; }
-      section { padding: 44px 0; }
-      .grid { grid-template-columns: 1fr; gap: 10px; }
-      .build { min-height: 82px; padding: 16px; }
-      #downloads { padding: 25px 16px; border-radius: 22px; }
-      footer { flex-direction: column; }
+    footer a:hover { color: var(--label); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+    @media (max-width: 700px) {
+      .wrap { width: min(var(--content), calc(100% - 34px)); }
+      .nav-row { min-height: 58px; gap: 12px; }
+      nav { gap: 15px; }
+      nav a { font-size: .78rem; }
+      .hero { min-height: 690px; padding-top: 30px; padding-bottom: 20px; }
+      .app-icon { width: 52px; height: 52px; margin: 0 0 28px; border-radius: 14px; }
+      h1 { font-size: clamp(5rem, 22vw, 7rem); }
+      .lead { margin: 0 0 23px; font-size: 1.08rem; }
+      .hero-detail { margin-top: 38px; }
+      .section-heading { grid-template-columns: 1fr; gap: 14px; margin-bottom: 30px; }
+      .section-heading .eyebrow { margin-bottom: 0; }
+      #about .copy { grid-template-columns: 1fr; gap: 0; }
+      .detail-cell { padding: 18px; }
+      section { padding: 60px 0; }
+      .steps { grid-template-columns: 1fr; }
+      .step { min-height: 0; padding: 19px 20px; }
+      .step-number { margin-bottom: 16px; }
+      .download-heading { display: block; }
+      .grid { grid-template-columns: 1fr; }
+      .build { min-height: 91px; padding: 16px; }
+      .changelog { grid-template-columns: 1fr; gap: 13px; }
+    }
+    @media (max-width: 430px) {
+      .wrap { width: calc(100% - 28px); }
+      .brand { gap: 7px; }
+      .brand img { width: 27px; height: 27px; }
+      nav { gap: 9px; }
+      nav a { font-size: .7rem; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .button { width: 100%; }
+      .hero-detail { grid-template-columns: 1fr; }
+      .detail-cell + .detail-cell { border-top: 1px solid var(--line); border-left: 0; padding-left: 0; }
+      .build { align-items: flex-start; flex-direction: column; gap: 13px; }
+      .build a { width: 100%; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .site-header { background: var(--page); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    }
+    @media (prefers-contrast: more) {
+      :root { --secondary: #c8ccd4; --tertiary: #adb4c0; --line: rgb(255 255 255 / 28%); }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="wordmark" href="#top">reNet</a>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="#top" aria-label="reNet home">reNet</a>
       <nav aria-label="Main navigation">
         <a href="#downloads">Downloads</a>
         <a href="#about">About</a>
         <a href="#changes">Changelog</a>
-        <a href="https://github.com/syrrnight/reNet">GitHub</a>
+        <a class="github-link" href="https://github.com/syrrnight/renet">GitHub</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <main id="top">
-      <img class="app-icon" src="icon.png" alt="" width="112" height="112">
-      <p class="eyebrow">A better way to use your connections</p>
-      <h1>Your connections, working together.</h1>
-      <p class="lead">reNet spreads new app connections across Wi-Fi, Ethernet, and phone hotspots. No account or relay server.</p>
-
-      <div class="download-card" aria-live="polite">
-        <div>
-          <h2 id="device-title">Choose your download</h2>
-          <p id="device-copy">The downloads below include every available installer.</p>
-          <p class="status" id="release-status"></p>
-        </div>
-        <a class="button" id="primary-download" href="#downloads">View downloads</a>
+  <main id="top" class="wrap">
+    <div class="hero">
+      <img class="app-icon" src="icon.png" alt="reNet app icon" width="94" height="94">
+      <p class="eyebrow">Wi-Fi / Ethernet / phone hotspot</p>
+      <h1>reNet</h1>
+      <p class="lead">More room for the connections you already have.</p>
+      <div class="hero-actions">
+        <a class="button" id="primary-download" href="#downloads">Choose a download</a>
+        <a class="button button-secondary" href="#downloads">See all platforms</a>
       </div>
-    </main>
+      <p id="device-copy" class="device-copy">reNet assigns each new connection to one available link. Apps with several connections can use more of them at once.</p>
+      <p class="release-status" id="release-status" role="status" aria-live="polite">Downloads are served from GitHub Releases.</p>
+      <div class="hero-detail" aria-label="Connection details">
+        <div class="detail-cell">
+          <span class="detail-label">One connection</span>
+          <p><strong>One link at a time.</strong> An individual connection is limited by the adapter it starts on.</p>
+        </div>
+        <div class="detail-cell">
+          <span class="detail-label">Several connections</span>
+          <p><strong>More links in use.</strong> Apps with multiple connections can spread them across available adapters.</p>
+        </div>
+      </div>
+      <div class="hero-scroll"><span>(Scroll to discover)</span><span>/01</span></div>
+    </div>
+
+    <section id="how-it-works">
+      <div class="section-heading">
+        <p class="eyebrow">/02 · How it works</p>
+        <h2>One connection. One path.</h2>
+        <p>reNet routes traffic between your apps and your own network adapters. It does not send your traffic through a reNet server.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step-number">01</span>
+          <h3>Connect your links</h3>
+          <p>Use Wi-Fi, Ethernet, or a phone hotspot together.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">02</span>
+          <h3>Start an app connection</h3>
+          <p>reNet gives each new connection one available physical adapter.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">03</span>
+          <h3>Keep it steady</h3>
+          <p>Existing connections stay on their original adapter while new ones use available links.</p>
+        </article>
+      </div>
+    </section>
 
     <section id="downloads">
-      <h2>Downloads</h2>
+      <div class="download-heading">
+        <div class="section-heading">
+          <p class="eyebrow">/03 · Downloads</p>
+          <h2>Choose your build.</h2>
+          <p>Windows, Linux, and macOS. Separate installers are available for Intel and Apple silicon Macs.</p>
+        </div>
+      </div>
       <div class="grid">
-        <div class="build"><div><strong>Windows</strong><small>64-bit installer</small></div><a data-asset="renet-setup.exe" href="https://github.com/syrrnight/reNet/releases/latest/download/renet-setup.exe">Download EXE</a></div>
-        <div class="build"><div><strong>Linux</strong><small>Universal bundle · x86_64 and ARM64</small></div><a data-asset="renet-linux-universal.tar.gz" href="https://github.com/syrrnight/reNet/releases/latest/download/renet-linux-universal.tar.gz">Download TAR.GZ</a></div>
-        <div class="build"><div><strong>macOS Intel</strong><small>x86_64 installer package</small></div><a data-asset="renet-macos-intel.pkg" href="https://github.com/syrrnight/reNet/releases/latest/download/renet-macos-intel.pkg">Download PKG</a></div>
-        <div class="build"><div><strong>macOS Apple silicon</strong><small>ARM64 installer package</small></div><a data-asset="renet-macos-apple-silicon.pkg" href="https://github.com/syrrnight/reNet/releases/latest/download/renet-macos-apple-silicon.pkg">Download PKG</a></div>
+        <article class="build"><div><strong>Windows</strong><small>64-bit installer</small></div><a data-asset="renet-setup.exe" href="https://github.com/syrrnight/renet/releases/latest/download/renet-setup.exe">Download EXE</a></article>
+        <article class="build"><div><strong>Linux</strong><small>Universal bundle · x86_64 and ARM64</small></div><a data-asset="renet-linux-universal.tar.gz" href="https://github.com/syrrnight/renet/releases/latest/download/renet-linux-universal.tar.gz">Download TAR.GZ</a></article>
+        <article class="build"><div><strong>macOS · Intel</strong><small>x86_64 installer package</small></div><a data-asset="renet-macos-intel.pkg" href="https://github.com/syrrnight/renet/releases/latest/download/renet-macos-intel.pkg">Download PKG</a></article>
+        <article class="build"><div><strong>macOS · Apple silicon</strong><small>ARM64 installer package</small></div><a data-asset="renet-macos-apple-silicon.pkg" href="https://github.com/syrrnight/renet/releases/latest/download/renet-macos-apple-silicon.pkg">Download PKG</a></article>
       </div>
     </section>
 
     <section id="about">
-      <h2>What reNet does</h2>
+      <div class="section-heading">
+        <p class="eyebrow">/04 · About</p>
+        <h2>Direct by design.</h2>
+      </div>
       <div class="copy">
-        <p>It gives each new network flow to one physical adapter. Apps that open several connections can use several links at once; a single flow remains limited to one link.</p>
-        <p>reNet checks whether each adapter has internet access and avoids sending traffic over a link that is down. Traffic leaves directly through your adapters. reNet is not a VPN and does not encrypt it.</p>
-        <p><strong>ISP names:</strong> the tray can look up the provider for each adapter through ipwho.is, with ipinfo.io as a fallback. Each service sees that adapter’s public IP. Turn off <em>Show ISP Names</em> in the tray menu to stop those requests.</p>
+        <p>reNet creates a virtual network adapter and assigns each new connection to one physical adapter. Its scheduler considers link health, measured throughput, and current load. A single long-lived connection stays on one link.</p>
+        <p>reNet is not a VPN and does not encrypt traffic. It needs no account, relay server, analytics, or telemetry.</p>
+        <p><strong>ISP names:</strong> when enabled, reNet checks each adapter’s provider using <a href="https://ipwho.is/">ipwho.is</a>, with <a href="https://ipinfo.io/">ipinfo.io</a> as a fallback. Those services can see the adapter’s public IP. Turn off <em>Show ISP Names</em> in the tray menu to stop these lookups.</p>
+        <p>Release checks use GitHub. Connection checks use Cloudflare (<code>1.1.1.1</code>) and Google (<code>8.8.8.8</code>) over port 443 to see whether each adapter can reach the internet.</p>
       </div>
     </section>
 
     <section id="changes">
-      <h2>Changelog</h2>
-      <p><strong>v1.0.1 · version code 1</strong></p>
-      <ul class="changelog">
-        <li>First reNet release.</li>
-        <li>In-app update downloads with SHA-256 verification.</li>
-        <li>One Linux bundle, one Windows installer, and separate Intel and Apple silicon installers.</li>
-      </ul>
+      <div class="section-heading">
+        <p class="eyebrow">/05 · Changelog</p>
+        <h2>What’s new.</h2>
+      </div>
+      <div class="changelog">
+        <p class="version">v1.0.1<small>Version code 1 · First release</small></p>
+        <ul>
+          <li>In-app updates download and verify releases without opening a browser.</li>
+          <li>Installers for Windows, Linux, and both Mac processor families.</li>
+          <li>ISP name lookup can be switched off from the tray menu.</li>
+        </ul>
+      </div>
     </section>
+  </main>
 
-    <footer>
+  <footer>
+    <div class="wrap footer-row">
       <span>Maintained by night.</span>
-      <span><a href="https://github.com/syrrnight/reNet/releases">Releases</a> · <a href="https://github.com/syrrnight/reNet/issues">Issues</a></span>
-    </footer>
-  </div>
+      <span class="footer-links">
+        <a href="https://github.com/syrrnight/renet/releases">Releases</a>
+        <a href="https://github.com/syrrnight/renet/issues">Issues</a>
+        <a href="https://github.com/syrrnight/renet">GitHub</a>
+      </span>
+    </div>
+  </footer>
+
   <script>
     const downloads = {
-      windows: { title: "Windows detected", copy: "The Windows installer is ready.", asset: "renet-setup.exe", label: "Download for Windows" },
-      linux: { title: "Linux detected", copy: "The bundle includes x86_64 and ARM64 builds.", asset: "renet-linux-universal.tar.gz", label: "Download for Linux" },
-      macIntel: { title: "Intel Mac detected", copy: "This package is for Intel processors.", asset: "renet-macos-intel.pkg", label: "Download for Intel Mac" },
-      macArm: { title: "Apple silicon Mac detected", copy: "This package is for M-series processors.", asset: "renet-macos-apple-silicon.pkg", label: "Download for Apple silicon" },
-      macUnknown: { title: "Mac detected", copy: "Choose Intel or Apple silicon below; this browser does not report the chip.", asset: "", label: "Choose a Mac download" }
+      windows: { copy: "Windows detected. The 64-bit installer is ready.", asset: "renet-setup.exe", label: "Download for Windows" },
+      linux: { copy: "Linux detected. The bundle includes x86_64 and ARM64 builds.", asset: "renet-linux-universal.tar.gz", label: "Download for Linux" },
+      macIntel: { copy: "Intel Mac detected. This package is for x86_64 processors.", asset: "renet-macos-intel.pkg", label: "Download for Intel Mac" },
+      macArm: { copy: "Apple silicon Mac detected. This package is for ARM64 processors.", asset: "renet-macos-apple-silicon.pkg", label: "Download for Apple silicon" },
+      macUnknown: { copy: "Mac detected. Choose Intel or Apple silicon from the downloads below.", asset: "", label: "Choose a Mac download" }
     };
     const primary = document.getElementById("primary-download");
-    const title = document.getElementById("device-title");
-    const copy = document.getElementById("device-copy");
+    const deviceCopy = document.getElementById("device-copy");
     const status = document.getElementById("release-status");
-    let releaseAssets = new Set();
+    const releaseURL = "https://github.com/syrrnight/renet/releases/latest/download/";
 
     function selectBuild(build) {
-      title.textContent = build.title;
-      copy.textContent = build.copy;
+      deviceCopy.textContent = build.copy;
       primary.textContent = build.label;
-      if (build.asset && releaseAssets.has(build.asset)) {
-        primary.href = `https://github.com/syrrnight/reNet/releases/latest/download/${build.asset}`;
-        primary.setAttribute("aria-disabled", "false");
-      } else {
-        primary.href = "#downloads";
-        primary.setAttribute("aria-disabled", "true");
-      }
+      primary.href = build.asset ? releaseURL + build.asset : "#downloads";
       primary.setAttribute("aria-label", build.label);
     }
 
     async function detectDevice() {
       const ua = navigator.userAgent.toLowerCase();
-      const platform = (navigator.userAgentData && navigator.userAgentData.platform || navigator.platform || "").toLowerCase();
-      if (/android|iphone|ipad|mobile/.test(ua)) {
-        title.textContent = "Desktop app";
-        copy.textContent = "reNet currently runs on Windows, macOS, and Linux computers. Choose one of those downloads below.";
+      const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
+      if (/android|iphone|ipad|ipod|mobile/.test(ua) || /ipad|iphone|ios/.test(platform) || platform.includes("mac") && navigator.maxTouchPoints > 1) {
+        deviceCopy.textContent = "reNet currently runs on Windows, macOS, and Linux computers. Choose a desktop download below.";
         primary.href = "#downloads";
         primary.textContent = "Choose a desktop download";
-        primary.setAttribute("aria-disabled", "false");
         return;
       }
       if (platform.includes("win") || ua.includes("windows")) return selectBuild(downloads.windows);
@@ -187,36 +320,26 @@
         } catch (_) {}
         return selectBuild(downloads.macUnknown);
       }
-      title.textContent = "Choose your download";
-      copy.textContent = "Your device could not be identified. All available installers are listed below.";
+      deviceCopy.textContent = "Your device could not be identified. All available installers are listed below.";
       primary.href = "#downloads";
       primary.textContent = "View downloads";
-      primary.setAttribute("aria-disabled", "false");
     }
 
     async function loadRelease() {
       try {
-        const response = await fetch("https://api.github.com/repos/syrrnight/reNet/releases/latest", {
+        const response = await fetch("https://api.github.com/repos/syrrnight/renet/releases/latest", {
           headers: { Accept: "application/vnd.github+json" }
         });
         if (!response.ok) throw new Error("release unavailable");
         const release = await response.json();
-        releaseAssets = new Set((release.assets || []).map(asset => asset.name));
-        status.textContent = releaseAssets.has("renet-setup.exe")
-          ? `${release.tag_name} is the latest release.`
-          : "The new installers are not published yet.";
-        document.querySelectorAll("[data-asset]").forEach(link => {
-          const available = releaseAssets.has(link.dataset.asset);
-          link.setAttribute("aria-disabled", String(!available));
-          if (!available) link.setAttribute("tabindex", "-1");
-        });
+        status.textContent = `${release.tag_name} is the latest release.`;
       } catch (_) {
-        status.textContent = "Release status is unavailable. You can still view the GitHub Releases page.";
-        document.querySelectorAll("[data-asset]").forEach(link => link.removeAttribute("aria-disabled"));
+        status.textContent = "Release details are temporarily unavailable. Downloads remain available from GitHub.";
       }
     }
 
-    loadRelease().then(detectDevice);
+    detectDevice();
+    loadRelease();
   </script>
 </body>
 </html>
