@@ -7,6 +7,9 @@
   <meta name="theme-color" content="#050608">
   <link rel="icon" href="icon.png">
   <link rel="canonical" href="https://syrrnight.github.io/renet/">
+  <script type="importmap">
+    {"imports":{"#entry":"./background/bridge.js"}}
+  </script>
   <title>reNet — make room for every connection</title>
   <style>
     :root {
@@ -34,6 +37,8 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
+    #background { position: fixed; z-index: 0; inset: 0; width: 100vw; height: 100svh; pointer-events: none; background: var(--page); }
+    main, footer { position: relative; z-index: 1; }
     a { color: inherit; }
     a:focus-visible { outline: 3px solid #8bc5ff; outline-offset: 4px; border-radius: 7px; }
     .wrap { width: min(var(--content), calc(100% - 48px)); margin-inline: auto; }
@@ -53,14 +58,22 @@
     nav a { display: inline-flex; min-height: 44px; align-items: center; color: var(--secondary); font-size: .84rem; text-decoration: none; transition: color 140ms ease; }
     nav a:hover { color: var(--label); }
     .github-link { color: var(--label); }
-    .hero { position: relative; isolation: isolate; display: flex; width: 100vw; min-height: clamp(680px, calc(100svh - 62px), 920px); flex-direction: column; justify-content: center; overflow: hidden; margin-left: calc(50% - 50vw); padding: 30px max(24px, calc((100vw - var(--content)) / 2)) 22px; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 72% 48%, rgb(77 105 156 / 15%), transparent 52%); text-align: left; }
-    .hero::before { position: absolute; z-index: -1; inset: 4% -8% 4% 10%; background-image: radial-gradient(circle, rgb(185 205 242 / 42%) .7px, transparent .9px); background-size: 5px 5px; content: ""; opacity: .45; -webkit-mask-image: radial-gradient(ellipse at 70% 58%, #000 0, transparent 66%); mask-image: radial-gradient(ellipse at 70% 58%, #000 0, transparent 66%); pointer-events: none; }
-    .hero > * { position: relative; z-index: 1; width: min(var(--content), 100%); margin-right: auto; margin-left: auto; }
-    .app-icon { display: block; width: 52px; height: 52px; margin-top: 0; margin-bottom: 30px; margin-left: 0; border-radius: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / 36%); }
+    .hero { position: relative; isolation: isolate; display: flex; width: 100vw; min-height: clamp(720px, calc(100svh - 62px), 1050px); flex-direction: column; justify-content: space-between; overflow: hidden; margin-left: calc(50% - 50vw); padding: clamp(26px, 5vh, 58px) max(24px, calc((100vw - var(--content)) / 2)) 24px; border-bottom: 1px solid var(--line); background: transparent; text-align: left; }
+    .background-fallback .hero { background: radial-gradient(ellipse at 52% 47%, rgb(12 92 94 / 27%), transparent 55%), linear-gradient(155deg, #03090b, #061113 56%, #020607); }
+    .background-fallback .hero::before { position: absolute; z-index: 0; inset: 0; background-image: radial-gradient(circle, rgb(185 229 225 / 48%) .7px, transparent .95px); background-size: 5px 5px; content: ""; opacity: .4; -webkit-mask-image: radial-gradient(ellipse at 52% 55%, #000 0, transparent 66%); mask-image: radial-gradient(ellipse at 52% 55%, #000 0, transparent 66%); pointer-events: none; }
+    .hero::after { position: absolute; z-index: 0; inset: 0; background: linear-gradient(180deg, rgb(2 8 10 / 24%), transparent 34%, rgb(2 8 10 / 12%)); content: ""; pointer-events: none; }
+    .hero-head, .hero-center, .hero-bottom { position: relative; z-index: 1; width: min(var(--content), 100%); margin-right: auto; margin-left: auto; }
+    .hero-head { display: flex; align-items: center; gap: 14px; }
+    .hero-head .app-icon { display: block; flex: 0 0 auto; width: 46px; height: 46px; margin: 0; border-radius: 13px; box-shadow: 0 12px 40px rgb(0 0 0 / 36%); }
+    .hero-head-copy { display: flex; flex-direction: column; gap: 3px; }
+    .hero-head-copy .eyebrow { margin: 0; }
+    .hero-kicker { margin: 0; color: var(--secondary); font-size: .78rem; letter-spacing: .015em; }
+    .hero-center { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 3vh 0; text-align: center; }
     .eyebrow { margin: 0 0 13px; color: #a9c7f6; font-size: .72rem; font-weight: 650; letter-spacing: .13em; line-height: 1.3; text-transform: uppercase; }
-    h1 { max-width: 100%; margin: 0 0 26px -.055em; font-size: clamp(5rem, 22vw, 20rem); font-weight: 720; letter-spacing: -.095em; line-height: .78; white-space: nowrap; }
-    .lead { max-width: 650px; margin: 0 0 26px; color: var(--secondary); font-size: clamp(1.12rem, 2.3vw, 1.45rem); letter-spacing: -.025em; line-height: 1.42; }
-    .hero > .device-copy { max-width: 650px; margin: 12px auto 0; color: var(--secondary); font-size: .84rem; }
+    .hero-center h1 { max-width: 100%; margin: 0 0 27px -.055em; font-size: clamp(6rem, 29vw, 24rem); font-weight: 720; letter-spacing: -.1em; line-height: .75; white-space: nowrap; text-shadow: 0 12px 64px rgb(105 235 230 / 14%); }
+    .hero-center .lead { max-width: 700px; margin: 0 0 26px; color: var(--secondary); font-size: clamp(1.12rem, 2.3vw, 1.45rem); letter-spacing: -.025em; line-height: 1.42; }
+    .hero-center > .device-copy { max-width: 650px; margin: 13px auto 0; color: var(--secondary); font-size: .84rem; }
+    .hero-center > .release-status { margin: 5px auto 0; }
     .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 12px; }
     .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; border: 1px solid var(--label); border-radius: 999px; padding: 0 19px; background: var(--label); color: #080a0f; font-size: .88rem; font-weight: 650; letter-spacing: -.01em; text-decoration: none; transition: background-color 140ms ease, transform 180ms cubic-bezier(.2,.8,.2,1); }
     .button:hover { background: #dce7fa; }
@@ -75,7 +88,9 @@
     .detail-label { display: block; margin-bottom: 8px; color: var(--tertiary); font-size: .69rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
     .detail-cell p { margin: 0; color: var(--secondary); font-size: .86rem; line-height: 1.5; }
     .detail-cell strong { color: var(--label); font-weight: 590; }
-    .hero-scroll { display: flex; width: min(var(--content), 100%); align-items: center; justify-content: space-between; margin: 20px auto 0; color: var(--tertiary); font-size: .65rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    .hero-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+    .hero-bottom-note { max-width: 340px; margin: 0; color: var(--secondary); font-size: .8rem; }
+    .hero-scroll { display: flex; min-width: 180px; align-items: center; justify-content: space-between; margin: 0; color: var(--tertiary); font-size: .65rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
     section { padding: 76px 0; border-top: 1px solid var(--line); }
     .section-heading { display: grid; max-width: none; grid-template-columns: 1fr 1fr; align-items: start; gap: 32px; margin-bottom: 42px; }
     .section-heading h2 { margin: 0; font-size: clamp(2.5rem, 5.7vw, 4.7rem); font-weight: 590; letter-spacing: -.07em; line-height: .98; }
@@ -119,10 +134,12 @@
       .nav-row { min-height: 58px; gap: 12px; }
       nav { gap: 15px; }
       nav a { font-size: .78rem; }
-      .hero { min-height: 690px; padding-top: 30px; padding-bottom: 20px; }
-      .app-icon { width: 52px; height: 52px; margin: 0 0 28px; border-radius: 14px; }
-      h1 { font-size: clamp(5rem, 22vw, 7rem); }
-      .lead { margin: 0 0 23px; font-size: 1.08rem; }
+      .hero { min-height: max(690px, calc(100svh - 58px)); padding: 22px 17px 20px; }
+      .hero-head .app-icon { width: 44px; height: 44px; border-radius: 13px; }
+      .hero-center h1 { font-size: clamp(6rem, 25vw, 9rem); }
+      .hero-center .lead { margin: 0 0 23px; font-size: 1.08rem; }
+      .hero-bottom { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .hero-scroll { width: 100%; }
       .hero-detail { margin-top: 38px; }
       .section-heading { grid-template-columns: 1fr; gap: 14px; margin-bottom: 30px; }
       .section-heading .eyebrow { margin-bottom: 0; }
@@ -153,6 +170,9 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      #background { display: none; }
+      .hero { background: radial-gradient(ellipse at 52% 47%, rgb(12 92 94 / 27%), transparent 55%), linear-gradient(155deg, #03090b, #061113 56%, #020607); }
+      .hero::before { position: absolute; z-index: 0; inset: 0; background-image: radial-gradient(circle, rgb(185 229 225 / 48%) .7px, transparent .95px); background-size: 5px 5px; content: ""; opacity: .4; -webkit-mask-image: radial-gradient(ellipse at 52% 55%, #000 0, transparent 66%); mask-image: radial-gradient(ellipse at 52% 55%, #000 0, transparent 66%); pointer-events: none; }
     }
     @media (prefers-reduced-transparency: reduce) {
       .site-header { background: var(--page); backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -163,6 +183,7 @@
   </style>
 </head>
 <body>
+  <canvas class="hero-field" id="background" aria-hidden="true"></canvas>
   <header class="site-header">
     <div class="wrap nav-row">
       <a class="brand" href="#top" aria-label="reNet home">reNet</a>
@@ -177,16 +198,35 @@
 
   <main id="top" class="wrap">
     <div class="hero">
-      <img class="app-icon" src="icon.png" alt="reNet app icon" width="94" height="94">
-      <p class="eyebrow">Wi-Fi / Ethernet / phone hotspot</p>
-      <h1>reNet</h1>
-      <p class="lead">More room for the connections you already have.</p>
-      <div class="hero-actions">
-        <a class="button" id="primary-download" href="#downloads">Choose a download</a>
-        <a class="button button-secondary" href="#downloads">See all platforms</a>
+      <div class="hero-head">
+        <img class="app-icon" src="icon.png" alt="reNet app icon" width="94" height="94">
+        <div class="hero-head-copy">
+          <p class="eyebrow">reNet · connection manager</p>
+          <p class="hero-kicker">Wi-Fi / Ethernet / phone hotspot</p>
+        </div>
       </div>
-      <p id="device-copy" class="device-copy">reNet assigns each new connection to one available link. Apps with several connections can use more of them at once.</p>
-      <p class="release-status" id="release-status" role="status" aria-live="polite">Downloads are served from GitHub Releases.</p>
+      <div class="hero-center">
+        <h1>reNet</h1>
+        <p class="lead">More room for the connections you already have.</p>
+        <div class="hero-actions">
+          <a class="button" id="primary-download" href="#downloads">Choose a download</a>
+          <a class="button button-secondary" href="#downloads">See all platforms</a>
+        </div>
+        <p id="device-copy" class="device-copy">reNet assigns each new connection to one available link. Apps with several connections can use more of them at once.</p>
+        <p class="release-status" id="release-status" role="status" aria-live="polite">Downloads are served from GitHub Releases.</p>
+      </div>
+      <div class="hero-bottom">
+        <p class="hero-bottom-note">No account. No relay server. Your adapters, working together.</p>
+        <div class="hero-scroll"><span>(Scroll to discover)</span><span>/01</span></div>
+      </div>
+    </div>
+
+    <section id="how-it-works">
+      <div class="section-heading">
+        <p class="eyebrow">/02 · How it works</p>
+        <h2>One connection. One path.</h2>
+        <p>reNet routes traffic between your apps and your own network adapters. It does not send your traffic through a reNet server.</p>
+      </div>
       <div class="hero-detail" aria-label="Connection details">
         <div class="detail-cell">
           <span class="detail-label">One connection</span>
@@ -196,15 +236,6 @@
           <span class="detail-label">Several connections</span>
           <p><strong>More links in use.</strong> Apps with multiple connections can spread them across available adapters.</p>
         </div>
-      </div>
-      <div class="hero-scroll"><span>(Scroll to discover)</span><span>/01</span></div>
-    </div>
-
-    <section id="how-it-works">
-      <div class="section-heading">
-        <p class="eyebrow">/02 · How it works</p>
-        <h2>One connection. One path.</h2>
-        <p>reNet routes traffic between your apps and your own network adapters. It does not send your traffic through a reNet server.</p>
       </div>
       <div class="steps">
         <article class="step">
@@ -340,6 +371,28 @@
 
     detectDevice();
     loadRelease();
+  </script>
+  <script type="module">
+    let backgroundLoaded = false;
+    function loadBackground() {
+      if (backgroundLoaded) return;
+      backgroundLoaded = true;
+      import("./background/main.js").catch(error => {
+        backgroundLoaded = false;
+        document.body.classList.add("background-fallback");
+        console.error("reNet background renderer unavailable", error);
+      });
+    }
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches) document.body.classList.add("background-fallback");
+    else loadBackground();
+    motionPreference.addEventListener?.("change", event => {
+      if (event.matches) document.body.classList.add("background-fallback");
+      else {
+        document.body.classList.remove("background-fallback");
+        loadBackground();
+      }
+    });
   </script>
 </body>
 </html>
