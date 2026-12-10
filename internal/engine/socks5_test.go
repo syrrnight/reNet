@@ -209,15 +209,28 @@ func TestIPv6Destination(t *testing.T) {
 
 func TestUDPAssociateRefusedCleanly(t *testing.T) {
 	_, proxy := startProxy(t, []nics.Nic{nic("a", "127.0.0.2", 1)})
-	c, _ := net.Dial("tcp4", proxy)
+	c, err := net.Dial("tcp4", proxy)
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer c.Close()
 	c.SetDeadline(time.Now().Add(3 * time.Second))
-	c.Write([]byte{5, 1, 0})
-	io.ReadFull(c, make([]byte, 2))
-	c.Write([]byte{5, 3, 0, 1, 0, 0, 0, 0, 0, 0})
+	if _, err := c.Write([]byte{5, 1, 0}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.ReadFull(c, make([]byte, 2)); err != nil {
+		t.Fatal(err)
+	}
+	// The proxy rejects unsupported commands after this header; no address is needed.
+	if _, err := c.Write([]byte{5, 3, 0, 1}); err != nil {
+		t.Fatal(err)
+	}
 	resp := make([]byte, 10)
-	if _, err := io.ReadFull(c, resp); err != nil || resp[1] != repCmdUnsupported {
+	if _, err := io.ReadFull(c, resp); err != nil {
 		t.Fatalf("want rep=7, got %v err=%v", resp, err)
+	}
+	if resp[1] != repCmdUnsupported {
+		t.Fatalf("want rep=7, got %v", resp)
 	}
 }
 
