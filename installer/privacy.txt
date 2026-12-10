@@ -14,4 +14,4 @@ connects to:
     provider's name. The service sees that connection's public IP address. This is on by default.
     Untick "Show ISP names" on the next pages, or "Show ISP Names" in the tray menu, to stop it.
 
-Project and privacy details: https://github.com/syrrnight/reNet
+Project and privacy details: https://github.com/syrrnight/renet

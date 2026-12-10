@@ -4,7 +4,7 @@ Thanks for helping. Bug reports, ideas and pull requests are all welcome.
 
 ## Reporting a bug
 
-Open an [issue](https://github.com/syrrnight/reNet/issues) and include:
+Open an [issue](https://github.com/syrrnight/renet/issues) and include:
 
 - your OS and version, and `renet version`
 - the output of `renet list` and `renet status`

@@ -22,7 +22,7 @@ import (
 
 // Both callers already run elevated and have checked wintun.dll (platform.CheckDriver), so a failure
 // here is Windows failing to set up the adapter (#99, #108).
-const openHint = "Windows could not create the virtual adapter, see Troubleshooting at github.com/syrrnight/reNet"
+const openHint = "Windows could not create the virtual adapter, see Troubleshooting at github.com/syrrnight/renet"
 
 // routes4 as `route` wants them: destination and mask.
 var routes4win = [][2]string{{"0.0.0.0", "128.0.0.0"}, {"128.0.0.0", "128.0.0.0"}}

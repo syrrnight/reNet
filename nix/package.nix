@@ -33,7 +33,7 @@
 
   meta = {
     description = "reNet uses all your network adapters at once: balances connections across Wi-Fi, Ethernet and tethers";
-    homepage = "https://github.com/syrrnight/reNet";
+    homepage = "https://github.com/syrrnight/renet";
     license = lib.licenses.mit;
     mainProgram = "renet";
     platforms = lib.platforms.linux ++ lib.platforms.windows;

@@ -5,14 +5,14 @@
 Please **do not open a public issue** for a security problem.
 
 Report it privately using **Report a vulnerability** on the repository's
-[Security tab](https://github.com/syrrnight/reNet/security/advisories/new).
+[Security tab](https://github.com/syrrnight/renet/security/advisories/new).
 
 Please include what you found, the steps to reproduce it, and your OS and `renet version`. The
 maintainer, night, will respond as soon as possible and credit you in the fix if you want.
 
 ## Supported versions
 
-Only the [latest release](https://github.com/syrrnight/reNet/releases/latest) gets fixes.
+Only the [latest release](https://github.com/syrrnight/renet/releases/latest) gets fixes.
 
 ## What matters most
 

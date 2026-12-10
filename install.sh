@@ -1,9 +1,9 @@
 #!/bin/sh
 # Install or remove reNet on Linux and macOS.
-#   curl -fsSL https://raw.githubusercontent.com/syrrnight/reNet/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/syrrnight/renet/main/install.sh | sh
 set -eu
 
-REPO=https://github.com/syrrnight/reNet
+REPO=https://github.com/syrrnight/renet
 say() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 die() { printf 'reNet: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
